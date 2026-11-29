@@ -1,4 +1,3 @@
-// src/core/api/baseApi.ts
 import axios, { type AxiosInstance } from 'axios'
 import { BASE_URL } from './constants'
 import { setupInterceptors } from './interceptors'

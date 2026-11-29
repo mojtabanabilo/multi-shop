@@ -1,4 +1,3 @@
-// src/core/api/interceptors.ts
 import axios, { AxiosError, type AxiosInstance } from 'axios'
 import { BASE_URL, REFRESH_TOKEN_ENDPOINT } from './constants'
 import { tokenStorage } from './tokenStorage'

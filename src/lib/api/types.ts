@@ -1,4 +1,3 @@
-// src/core/api/types.ts
 import type { InternalAxiosRequestConfig } from 'axios'
 
 // TODO: شکل خطای استاندارد پروژه
