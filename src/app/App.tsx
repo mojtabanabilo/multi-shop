@@ -1,10 +1,11 @@
 import { BrowserRouter } from "react-router-dom"
+import LoginPage from "./pages/login/LoginPage"
 
 function App() {
 
   return (
     <BrowserRouter>
-      <h1>hi</h1>
+      <LoginPage />
     </BrowserRouter>
   )
 }
