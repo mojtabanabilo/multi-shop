@@ -1,13 +1,12 @@
-import { BrowserRouter } from "react-router-dom"
-import LoginPage from "./pages/login/LoginPage"
+import { BrowserRouter } from "react-router";
+import { AppRoutes } from "./routes/router";
 
 function App() {
-
   return (
     <BrowserRouter>
-      <LoginPage />
+      <AppRoutes />
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
+export default App;
