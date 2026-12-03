@@ -6,7 +6,7 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { loginSchema, type LoginFormValues } from "@/features/login";
+import { loginSchema, useLogin, type LoginFormValues } from "@/features/login";
 
 /*
   نکته: در globals.css سایزها عوض شده‌اند:
@@ -21,15 +21,25 @@ export default function PasswordUserLogin() {
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
+    mode: "onChange",
     defaultValues: { username: "", password: "" },
   });
 
-  const onSubmit = async (values: LoginFormValues) => {
-    // TODO: اینجا API ورود با رمز عبور را صدا بزن
-    console.log(values);
+  const { mutate, isPending, error } = useLogin();
+
+  const onSubmit = (values: LoginFormValues) => {
+    mutate(values, {
+      onSuccess: (data) => {
+        // TODO: ذخیرهٔ توکن (tokenStorage) و ریدایرکت به داشبورد
+        console.log(data);
+      },
+      onError(error) {
+        console.error(error);
+      },
+    });
   };
 
   return (
@@ -45,7 +55,6 @@ export default function PasswordUserLogin() {
           dir="ltr" // نام کاربری معمولاً انگلیسی است
           className="border-base-300 text-right text-base placeholder:text-right md:text-base"
           autoComplete="username"
-          placeholder="نام کاربری خود را وارد کنید"
           aria-invalid={!!errors.username}
           {...register("username")}
         />
@@ -65,7 +74,6 @@ export default function PasswordUserLogin() {
             type={showPassword ? "text" : "password"}
             dir="ltr" // رمز عبور چپ‌به‌راست نوشته می‌شود
             autoComplete="current-password"
-            placeholder="••••••••"
             className="border-base-300 pl-10 text-base md:text-base" // pl-10: جای آیکن چشم
             aria-invalid={!!errors.password}
             {...register("password")}
@@ -91,13 +99,9 @@ export default function PasswordUserLogin() {
         )}
       </div>
 
-      <Button
-        type="submit"
-        className="w-full text-base"
-        disabled={isSubmitting}
-      >
-        {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-        {isSubmitting ? "در حال ورود..." : "ورود"}
+      <Button type="submit" className="w-full text-base" disabled={isPending}>
+        {isPending && <Loader2 className="size-4 animate-spin" />}
+        {isPending ? "در حال ورود..." : "ورود"}
       </Button>
     </form>
   );
