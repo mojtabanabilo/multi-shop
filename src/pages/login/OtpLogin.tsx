@@ -2,32 +2,14 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-
-/*
-  نکته: در globals.css سایزها عوض شده‌اند:
-  text-sm = 10px | text-md = 12px | text-base = 14px | text-lg = 16px
-  کامپوننت‌های shadcn به‌صورت پیش‌فرض text-sm دارند، برای همین اینجا
-  text-base را صریح می‌دهیم تا فونت‌ها ۱۴ پیکسل بمانند.
-*/
+import { phoneSchema, type PhoneValues } from "@/features/login";
 
 // اسکیماها: بهتر است بعداً به features/login/model/schemas.ts منتقل شوند
-const phoneSchema = z.object({
-  phone: z
-    .string()
-    .regex(/^09\d{9}$/, "شماره موبایل معتبر وارد کنید (مثلاً 09123456789)"),
-});
 
-const codeSchema = z.object({
-  code: z.string().length(6, "کد تایید باید ۶ رقم باشد"),
-});
-
-type PhoneValues = z.infer<typeof phoneSchema>;
-type CodeValues = z.infer<typeof codeSchema>;
 
 // مرحله‌ها: اول شماره، بعد کد
 type Step = "phone" | "code";

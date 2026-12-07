@@ -7,13 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { loginSchema, useLogin, type LoginFormValues } from "@/features/login";
-
-/*
-  نکته: در globals.css سایزها عوض شده‌اند:
-  text-sm = 10px | text-md = 12px | text-base = 14px | text-lg = 16px
-  کامپوننت‌های shadcn به‌صورت پیش‌فرض text-sm دارند، برای همین اینجا
-  text-base را صریح می‌دهیم تا فونت‌ها ۱۴ پیکسل بمانند.
-*/
+import { tokenStorage } from "@/lib/api/tokenStorage";
+import { appToast } from "@/lib/toast/toast";
 
 export default function PasswordUserLogin() {
   const [showPassword, setShowPassword] = useState(false);
@@ -22,6 +17,7 @@ export default function PasswordUserLogin() {
     register,
     handleSubmit,
     formState: { errors },
+    reset,
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     mode: "onChange",
@@ -33,8 +29,9 @@ export default function PasswordUserLogin() {
   const onSubmit = (values: LoginFormValues) => {
     mutate(values, {
       onSuccess: (data) => {
-        // TODO: ذخیرهٔ توکن (tokenStorage) و ریدایرکت به داشبورد
-        console.log(data);
+        tokenStorage.setTokens(data.access);
+        appToast.success("ورود موفقیت‌آمیز بود");
+        reset();
       },
       onError(error) {
         console.error(error);
