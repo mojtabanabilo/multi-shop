@@ -12,7 +12,8 @@ export const phoneSchema = z.object({
 });
 
 export const codeSchema = z.object({
-  code: z.string().length(6, "کد تایید باید ۶ رقم باشد"),
+  code: z.string().regex(/^\d{6}$/, "کد باید ۶ رقم باشد"),
+  display_name: z.string().trim().min(2, "نام را وارد کنید"),
 });
 
 export type PhoneValues = z.infer<typeof phoneSchema>;

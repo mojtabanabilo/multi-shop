@@ -5,11 +5,23 @@ export type TLoginPayload = {
 
 export type TLoginResponse = { access: string; refresh: string; user: unknown };
 
-export type TOtpPayload = {
+export type TRequestOtpPayload = {
   phone_number: string;
 };
 
-export type TOtpResponse = {
+export type TRequestOtpResponse = {
   detail: string;
   debug_code: string;
+};
+
+export type TVerifyOtpPayload = {
+  phone_number: string;
+  code: number;
+  display_name: string;
+};
+
+export type TVerifyOtpResponse = {
+  access: string;
+  refresh: string;
+  user: unknown;
 };

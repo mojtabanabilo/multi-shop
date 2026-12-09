@@ -1,10 +1,16 @@
 import { baseApi } from "@/lib/api";
-import { LOGIN_ENDPOINT, REQUEST_OTP_ENDPOINT } from "./endpoints";
+import {
+  LOGIN_ENDPOINT,
+  REQUEST_OTP_ENDPOINT,
+  VERIFY_OTP_ENDPOINT,
+} from "./endpoints";
 import type {
   TLoginPayload,
   TLoginResponse,
-  TOtpPayload,
-  TOtpResponse,
+  TRequestOtpPayload,
+  TRequestOtpResponse,
+  TVerifyOtpPayload,
+  TVerifyOtpResponse,
 } from "../model/types";
 
 export const createLoginReq = (payload: TLoginPayload) =>
@@ -13,8 +19,14 @@ export const createLoginReq = (payload: TLoginPayload) =>
     data: payload,
   });
 
-export const createOtpReq = (payload: TOtpPayload) =>
-  baseApi<TOtpResponse>(REQUEST_OTP_ENDPOINT, {
+export const createRequestOtp = (payload: TRequestOtpPayload) =>
+  baseApi<TRequestOtpResponse>(REQUEST_OTP_ENDPOINT, {
+    method: "POST",
+    data: payload,
+  });
+
+export const createVerifyOtp = (payload: TVerifyOtpPayload) =>
+  baseApi<TVerifyOtpResponse>(VERIFY_OTP_ENDPOINT, {
     method: "POST",
     data: payload,
   });

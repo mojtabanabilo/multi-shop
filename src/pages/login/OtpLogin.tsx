@@ -9,10 +9,12 @@ import { Label } from "@/components/ui/label";
 import {
   codeSchema,
   phoneSchema,
-  useOtp,
+  useRequestOtp,
+  useVerifyOtp,
   type CodeValues,
   type PhoneValues,
 } from "@/features/login";
+import { tokenStorage } from "@/lib/api/tokenStorage";
 import { appToast } from "@/lib/toast/toast";
 
 type Step = "phone" | "code";
@@ -20,7 +22,9 @@ type Step = "phone" | "code";
 export default function OtpLogin() {
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("");
-  const { mutate, isPending } = useOtp();
+
+  const { mutate: requestOtp, isPending: isRequesting } = useRequestOtp();
+  const { mutate: verifyOtp, isPending: isVerifying } = useVerifyOtp();
 
   const phoneForm = useForm<PhoneValues>({
     resolver: zodResolver(phoneSchema),
@@ -29,11 +33,11 @@ export default function OtpLogin() {
 
   const codeForm = useForm<CodeValues>({
     resolver: zodResolver(codeSchema),
-    defaultValues: { code: "" },
+    defaultValues: { code: "", display_name: "" },
   });
 
   const onSendCode = (values: PhoneValues) => {
-    mutate(
+    requestOtp(
       { phone_number: values.phone },
       {
         onSuccess: () => {
@@ -48,8 +52,24 @@ export default function OtpLogin() {
     );
   };
 
-  const onVerify = async (values: CodeValues) => {
-    console.log("verify", { phone, code: values.code });
+  const onVerify = (values: CodeValues) => {
+    verifyOtp(
+      {
+        phone_number: phone,
+        code: Number(values.code),
+        display_name: values.display_name,
+      },
+      {
+        onSuccess: (data) => {
+          tokenStorage.setTokens(data.access);
+          appToast.success("ورود موفقیت‌آمیز بود");
+          codeForm.reset();
+        },
+        onError: (error) => {
+          console.error(error);
+        },
+      },
+    );
   };
 
   const handleChangePhone = () => {
@@ -57,6 +77,7 @@ export default function OtpLogin() {
     setStep("phone");
   };
 
+  // ---------- مرحله ۱: شماره موبایل ----------
   if (step === "phone") {
     const { register, handleSubmit, formState } = phoneForm;
     const { errors } = formState;
@@ -87,9 +108,13 @@ export default function OtpLogin() {
           )}
         </div>
 
-        <Button type="submit" className="w-full text-base" disabled={isPending}>
-          {isPending && <Loader2 className="size-4 animate-spin" />}
-          {isPending ? "در حال ارسال..." : "ارسال کد"}
+        <Button
+          type="submit"
+          className="w-full text-base"
+          disabled={isRequesting}
+        >
+          {isRequesting && <Loader2 className="size-4 animate-spin" />}
+          {isRequesting ? "در حال ارسال..." : "ارسال کد"}
         </Button>
       </form>
     );
@@ -97,7 +122,7 @@ export default function OtpLogin() {
 
   // ---------- مرحله ۲: وارد کردن کد ----------
   const { register, handleSubmit, formState } = codeForm;
-  const { errors, isSubmitting } = formState;
+  const { errors } = formState;
 
   return (
     <form onSubmit={handleSubmit(onVerify)} noValidate className="space-y-4">
@@ -108,6 +133,25 @@ export default function OtpLogin() {
         </span>{" "}
         ارسال شد
       </p>
+
+      <div className="space-y-2">
+        <Label htmlFor="display_name" className="text-base-700 text-base">
+          نام
+        </Label>
+        <Input
+          id="display_name"
+          type="text"
+          autoComplete="name"
+          className="border-base-300 text-base md:text-base"
+          aria-invalid={!!errors.display_name}
+          {...register("display_name")}
+        />
+        {errors.display_name && (
+          <p className="text-danger-600 text-md">
+            {errors.display_name.message}
+          </p>
+        )}
+      </div>
 
       <div className="space-y-2">
         <Label htmlFor="code" className="text-base-700 text-base">
@@ -130,13 +174,9 @@ export default function OtpLogin() {
         )}
       </div>
 
-      <Button
-        type="submit"
-        className="w-full text-base"
-        disabled={isSubmitting}
-      >
-        {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-        {isSubmitting ? "در حال بررسی..." : "تایید و ورود"}
+      <Button type="submit" className="w-full text-base" disabled={isVerifying}>
+        {isVerifying && <Loader2 className="size-4 animate-spin" />}
+        {isVerifying ? "در حال بررسی..." : "تایید و ورود"}
       </Button>
 
       <Button
@@ -144,7 +184,7 @@ export default function OtpLogin() {
         variant="ghost"
         className="text-base-600 hover:text-primary-600 hover:bg-primary-50 w-full text-base"
         onClick={handleChangePhone}
-        disabled={isPending}
+        disabled={isVerifying}
       >
         تغییر شماره موبایل
       </Button>
