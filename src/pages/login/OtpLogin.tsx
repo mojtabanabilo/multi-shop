@@ -6,39 +6,49 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { phoneSchema, type PhoneValues } from "@/features/login";
+import {
+  codeSchema,
+  phoneSchema,
+  useOtp,
+  type CodeValues,
+  type PhoneValues,
+} from "@/features/login";
+import { appToast } from "@/lib/toast/toast";
 
-// اسکیماها: بهتر است بعداً به features/login/model/schemas.ts منتقل شوند
-
-
-// مرحله‌ها: اول شماره، بعد کد
 type Step = "phone" | "code";
 
 export default function OtpLogin() {
   const [step, setStep] = useState<Step>("phone");
-  const [phone, setPhone] = useState(""); // شماره‌ای که کد برایش ارسال شده
+  const [phone, setPhone] = useState("");
+  const { mutate, isPending } = useOtp();
 
-  // فرم مرحله اول
   const phoneForm = useForm<PhoneValues>({
     resolver: zodResolver(phoneSchema),
     defaultValues: { phone: "" },
   });
 
-  // فرم مرحله دوم
   const codeForm = useForm<CodeValues>({
     resolver: zodResolver(codeSchema),
     defaultValues: { code: "" },
   });
 
-  const onSendCode = async (values: PhoneValues) => {
-    // TODO: اینجا API ارسال کد یکبار مصرف را صدا بزن
-    console.log("send otp to", values.phone);
-    setPhone(values.phone);
-    setStep("code");
+  const onSendCode = (values: PhoneValues) => {
+    mutate(
+      { phone_number: values.phone },
+      {
+        onSuccess: () => {
+          setPhone(values.phone);
+          setStep("code");
+          appToast.success("کد تایید ارسال شد");
+        },
+        onError: (error) => {
+          console.error(error);
+        },
+      },
+    );
   };
 
   const onVerify = async (values: CodeValues) => {
-    // TODO: اینجا API تایید کد را صدا بزن
     console.log("verify", { phone, code: values.code });
   };
 
@@ -47,10 +57,9 @@ export default function OtpLogin() {
     setStep("phone");
   };
 
-  // ---------- مرحله ۱: شماره موبایل ----------
   if (step === "phone") {
     const { register, handleSubmit, formState } = phoneForm;
-    const { errors, isSubmitting } = formState;
+    const { errors } = formState;
 
     return (
       <form
@@ -65,7 +74,7 @@ export default function OtpLogin() {
           <Input
             id="phone"
             type="tel"
-            dir="ltr" // اعداد چپ‌به‌راست
+            dir="ltr"
             inputMode="numeric"
             autoComplete="tel"
             placeholder="09123456789"
@@ -78,13 +87,9 @@ export default function OtpLogin() {
           )}
         </div>
 
-        <Button
-          type="submit"
-          className="w-full text-base"
-          disabled={isSubmitting}
-        >
-          {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-          {isSubmitting ? "در حال ارسال..." : "ارسال کد"}
+        <Button type="submit" className="w-full text-base" disabled={isPending}>
+          {isPending && <Loader2 className="size-4 animate-spin" />}
+          {isPending ? "در حال ارسال..." : "ارسال کد"}
         </Button>
       </form>
     );
@@ -98,7 +103,6 @@ export default function OtpLogin() {
     <form onSubmit={handleSubmit(onVerify)} noValidate className="space-y-4">
       <p className="text-base-600 text-base">
         کد ۶ رقمی به شماره{" "}
-        {/* شماره داخل متن فارسی؛ dir="ltr" تا ترتیب ارقام به‌هم نریزد */}
         <span dir="ltr" className="text-base-800 inline-block font-medium">
           {phone}
         </span>{" "}
@@ -140,6 +144,7 @@ export default function OtpLogin() {
         variant="ghost"
         className="text-base-600 hover:text-primary-600 hover:bg-primary-50 w-full text-base"
         onClick={handleChangePhone}
+        disabled={isPending}
       >
         تغییر شماره موبایل
       </Button>
