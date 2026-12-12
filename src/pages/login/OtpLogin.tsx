@@ -9,12 +9,12 @@ import { Label } from "@/components/ui/label";
 import {
   codeSchema,
   phoneSchema,
+  useCompleteLogin,
   useRequestOtp,
   useVerifyOtp,
   type CodeValues,
   type PhoneValues,
 } from "@/features/login";
-import { tokenStorage } from "@/lib/api/tokenStorage";
 import { appToast } from "@/lib/toast/toast";
 
 type Step = "phone" | "code";
@@ -25,6 +25,9 @@ export default function OtpLogin() {
 
   const { mutate: requestOtp, isPending: isRequesting } = useRequestOtp();
   const { mutate: verifyOtp, isPending: isVerifying } = useVerifyOtp();
+  const { completeLogin, isCompleting } = useCompleteLogin();
+
+  const isBusy = isVerifying || isCompleting;
 
   const phoneForm = useForm<PhoneValues>({
     resolver: zodResolver(phoneSchema),
@@ -60,10 +63,9 @@ export default function OtpLogin() {
         display_name: values.display_name,
       },
       {
-        onSuccess: (data) => {
-          tokenStorage.setTokens(data.access);
-          appToast.success("ورود موفقیت‌آمیز بود");
-          codeForm.reset();
+        onSuccess: async (data) => {
+          const ok = await completeLogin(data.access, data.refresh);
+          if (ok) codeForm.reset();
         },
         onError: (error) => {
           console.error(error);
@@ -174,9 +176,9 @@ export default function OtpLogin() {
         )}
       </div>
 
-      <Button type="submit" className="w-full text-base" disabled={isVerifying}>
-        {isVerifying && <Loader2 className="size-4 animate-spin" />}
-        {isVerifying ? "در حال بررسی..." : "تایید و ورود"}
+      <Button type="submit" className="w-full text-base" disabled={isBusy}>
+        {isBusy && <Loader2 className="size-4 animate-spin" />}
+        {isBusy ? "در حال بررسی..." : "تایید و ورود"}
       </Button>
 
       <Button
@@ -184,7 +186,7 @@ export default function OtpLogin() {
         variant="ghost"
         className="text-base-600 hover:text-primary-600 hover:bg-primary-50 w-full text-base"
         onClick={handleChangePhone}
-        disabled={isVerifying}
+        disabled={isBusy}
       >
         تغییر شماره موبایل
       </Button>

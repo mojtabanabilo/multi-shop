@@ -6,9 +6,12 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { loginSchema, useLogin, type LoginFormValues } from "@/features/login";
-import { tokenStorage } from "@/lib/api/tokenStorage";
-import { appToast } from "@/lib/toast/toast";
+import {
+  loginSchema,
+  useCompleteLogin,
+  useLogin,
+  type LoginFormValues,
+} from "@/features/login";
 
 export default function PasswordUserLogin() {
   const [showPassword, setShowPassword] = useState(false);
@@ -24,16 +27,18 @@ export default function PasswordUserLogin() {
     defaultValues: { username: "", password: "" },
   });
 
-  const { mutate, isPending, error } = useLogin();
+  const { mutate, isPending } = useLogin();
+  const { completeLogin, isCompleting } = useCompleteLogin();
+
+  const isBusy = isPending || isCompleting;
 
   const onSubmit = (values: LoginFormValues) => {
     mutate(values, {
-      onSuccess: (data) => {
-        tokenStorage.setTokens(data.access);
-        appToast.success("ورود موفقیت‌آمیز بود");
-        reset();
+      onSuccess: async (data) => {
+        const ok = await completeLogin(data.access, data.refresh);
+        if (ok) reset();
       },
-      onError(error) {
+      onError: (error) => {
         console.error(error);
       },
     });
@@ -96,9 +101,9 @@ export default function PasswordUserLogin() {
         )}
       </div>
 
-      <Button type="submit" className="w-full text-base" disabled={isPending}>
-        {isPending && <Loader2 className="size-4 animate-spin" />}
-        {isPending ? "در حال ورود..." : "ورود"}
+      <Button type="submit" className="w-full text-base" disabled={isBusy}>
+        {isBusy && <Loader2 className="size-4 animate-spin" />}
+        {isBusy ? "در حال ورود..." : "ورود"}
       </Button>
     </form>
   );

@@ -16,6 +16,18 @@ export const codeSchema = z.object({
   display_name: z.string().trim().min(2, "نام را وارد کنید"),
 });
 
+export const currentUserSchema = z.object({
+  id: z.string().uuid(),
+  username: z.string(),
+  email: z.string(),
+  first_name: z.string(),
+  last_name: z.string(),
+  platform_role: z.string(),
+  phone_number: z.string(),
+  phone_verified: z.boolean(),
+});
+
 export type PhoneValues = z.infer<typeof phoneSchema>;
 export type CodeValues = z.infer<typeof codeSchema>;
 export type LoginFormValues = z.infer<typeof loginSchema>;
+export type TCurrentUser = z.infer<typeof currentUserSchema>;

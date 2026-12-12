@@ -1,6 +1,7 @@
 import { baseApi } from "@/lib/api";
 import {
   LOGIN_ENDPOINT,
+  ME_ENDPOINT,
   REQUEST_OTP_ENDPOINT,
   VERIFY_OTP_ENDPOINT,
 } from "./endpoints";
@@ -12,6 +13,7 @@ import type {
   TVerifyOtpPayload,
   TVerifyOtpResponse,
 } from "../model/types";
+import type { TCurrentUser } from "../model/schemas";
 
 export const createLoginReq = (payload: TLoginPayload) =>
   baseApi<TLoginResponse>(LOGIN_ENDPOINT, {
@@ -30,3 +32,6 @@ export const createVerifyOtp = (payload: TVerifyOtpPayload) =>
     method: "POST",
     data: payload,
   });
+
+export const getCurrentUser = () =>
+  baseApi<TCurrentUser>(ME_ENDPOINT, { method: "GET" });

@@ -1,84 +1,125 @@
-import axios, { AxiosError, type AxiosInstance } from 'axios'
-import { BASE_URL, REFRESH_TOKEN_ENDPOINT } from './constants'
-import { tokenStorage } from './tokenStorage'
-import type { ApiError, RefreshResponse, RetryableConfig } from './types'
+import axios, { AxiosError, type AxiosInstance } from "axios";
+import { BASE_URL, REFRESH_TOKEN_ENDPOINT } from "./constants";
+import { tokenStorage } from "./tokenStorage";
+import {
+  LOGIN_ENDPOINT,
+  REQUEST_OTP_ENDPOINT,
+  VERIFY_OTP_ENDPOINT,
+} from "@/features/login/api/endpoints";
+import type { ApiError, RefreshResponse, RetryableConfig } from "./types";
+import { decodeJwt, isTokenExpired } from "@/utils/jwt";
+
+// چند ثانیه قبل از انقضا refresh بزنیم
+const REFRESH_SKEW_SECONDS = 60;
+
+// endpointهایی که نباید توکن بگیرن یا refresh بخورن
+const AUTH_ENDPOINTS = [
+  LOGIN_ENDPOINT,
+  REQUEST_OTP_ENDPOINT,
+  VERIFY_OTP_ENDPOINT,
+  REFRESH_TOKEN_ENDPOINT,
+];
+
+const isAuthEndpoint = (url?: string) =>
+  !!url && AUTH_ENDPOINTS.some((endpoint) => url.includes(endpoint));
 
 // ─── هندلر خروج اجباری ───
-let onUnauthorized: (() => void) | null = null
+let onUnauthorized: (() => void) | null = null;
 
 export const setUnauthorizedHandler = (handler: () => void) => {
-  onUnauthorized = handler
-}
+  onUnauthorized = handler;
+};
+
+const forceLogout = () => {
+  tokenStorage.clear();
+  onUnauthorized?.();
+};
 
 // ─── Refresh Token ───
-let refreshPromise: Promise<string> | null = null
+let refreshPromise: Promise<string> | null = null;
 
 const refreshAccessToken = async (): Promise<string> => {
-  // TODO: منطق گرفتن توکن جدید
-  // نکته: از axios ساده استفاده کن، نه baseApi
+  const refreshToken = tokenStorage.getRefresh();
+
+  // اگه refresh token نیست یا خودش منقضی شده، درخواست بیخود نزن
+  if (!refreshToken || isTokenExpired(decodeJwt(refreshToken))) {
+    throw new Error("Refresh token is missing or expired");
+  }
+
   const { data } = await axios.post<RefreshResponse>(
     `${BASE_URL}${REFRESH_TOKEN_ENDPOINT}`,
-    { refreshToken: tokenStorage.getRefresh() },
-  )
-  tokenStorage.setTokens(data.accessToken, data.refreshToken)
-  return data.accessToken
-}
+    { refreshToken },
+  );
+  tokenStorage.setTokens(data.accessToken, data.refreshToken);
+  return data.accessToken;
+};
+
+// چند درخواست همزمان => فقط یک refresh
+const getFreshAccessToken = (): Promise<string> => {
+  refreshPromise ??= refreshAccessToken().finally(() => {
+    refreshPromise = null;
+  });
+  return refreshPromise;
+};
 
 // ─── Helpers ───
-const normalizeError = (error: AxiosError): ApiError => {
-  // TODO: تبدیل خطا به ApiError
-  return {
-    message: error.message,
-    status: error.response?.status ?? null,
-    data: error.response?.data,
-  }
-}
+const normalizeError = (error: AxiosError): ApiError => ({
+  message: error.message,
+  status: error.response?.status ?? null,
+  data: error.response?.data,
+});
 
-const shouldRefresh = (error: AxiosError): boolean => {
-  // TODO: شرط‌های refresh (status، _retry، endpoint احراز هویت، ...)
-  return error.response?.status === 401
-}
+const shouldRefresh = (error: AxiosError): boolean =>
+  error.response?.status === 401 && !isAuthEndpoint(error.config?.url);
 
 // ─── ثبت interceptorها ───
 export const setupInterceptors = (instance: AxiosInstance) => {
-  // Request
-  instance.interceptors.request.use((config) => {
-    // TODO: افزودن توکن و هدرهای دلخواه
-    const token = tokenStorage.getAccess()
-    if (token) config.headers.Authorization = `Bearer ${token}`
-    return config
-  })
+  // Request: refresh پیشگیرانه
+  instance.interceptors.request.use(async (config) => {
+    if (isAuthEndpoint(config.url)) return config;
 
-  // Response
+    let token = tokenStorage.getAccess();
+    if (!token) return config;
+
+    // ۶۰ ثانیه مونده به انقضا (یا قبلاً منقضی شده)
+    if (isTokenExpired(decodeJwt(token), REFRESH_SKEW_SECONDS)) {
+      try {
+        token = await getFreshAccessToken();
+      } catch {
+        forceLogout();
+        const error: ApiError = {
+          message: "نشست شما منقضی شده است",
+          status: 401,
+          data: undefined,
+        };
+        return Promise.reject(error);
+      }
+    }
+
+    config.headers.Authorization = `Bearer ${token}`;
+    return config;
+  });
+
+  // Response: فقط شبکه‌ی اطمینان (مثلاً توکن revoke شده یا ساعت کلاینت اختلاف داره)
   instance.interceptors.response.use(
-    (response) => {
-      // TODO: (اختیاری) تغییر شکل پاسخ موفق
-      return response
-    },
+    (response) => response,
 
     async (error: AxiosError) => {
-      const originalRequest = error.config as RetryableConfig | undefined
+      const originalRequest = error.config as RetryableConfig | undefined;
 
       if (originalRequest && !originalRequest._retry && shouldRefresh(error)) {
-        originalRequest._retry = true
+        originalRequest._retry = true;
 
         try {
-          refreshPromise ??= refreshAccessToken().finally(() => {
-            refreshPromise = null
-          })
-          const newToken = await refreshPromise
-
-          originalRequest.headers.Authorization = `Bearer ${newToken}`
-          return instance(originalRequest)
+          const newToken = await getFreshAccessToken();
+          originalRequest.headers.Authorization = `Bearer ${newToken}`;
+          return instance(originalRequest);
         } catch {
-          // TODO: رفتار بعد از شکست refresh
-          tokenStorage.clear()
-          onUnauthorized?.()
+          forceLogout();
         }
       }
 
-      // TODO: (اختیاری) هندل خطاهای دیگر (403، 500، شبکه، ...)
-      return Promise.reject(normalizeError(error))
+      return Promise.reject(normalizeError(error));
     },
-  )
-}
+  );
+};
