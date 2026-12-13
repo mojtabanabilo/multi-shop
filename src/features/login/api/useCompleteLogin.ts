@@ -1,13 +1,12 @@
 import { useState } from "react";
-import { useNavigate } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 
 import { tokenStorage } from "@/lib/api/tokenStorage";
 import { appToast } from "@/lib/toast/toast";
+import { useAuthStore } from "@/stores/auth.store";
 import { currentUserQueryOptions } from "./queries";
 
 export const useCompleteLogin = () => {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [isCompleting, setIsCompleting] = useState(false);
 
@@ -19,10 +18,14 @@ export const useCompleteLogin = () => {
     tokenStorage.setTokens(accessToken, refreshToken);
 
     try {
-      await queryClient.fetchQuery(currentUserQueryOptions());
+      // staleTime: 0 یعنی همیشه تازه از سرور بگیر، نه از کش کاربر قبلی
+      const user = await queryClient.fetchQuery({
+        ...currentUserQueryOptions(),
+        staleTime: 0,
+      });
 
+      useAuthStore.getState().setUser(user);
       appToast.success("ورود موفقیت‌آمیز بود");
-      navigate("/dashboard", { replace: true });
       return true;
     } catch (error) {
       console.error(error);
@@ -30,6 +33,7 @@ export const useCompleteLogin = () => {
       queryClient.removeQueries({
         queryKey: currentUserQueryOptions().queryKey,
       });
+      useAuthStore.getState().clearAuth();
       appToast.error("دریافت اطلاعات کاربر ناموفق بود");
       setIsCompleting(false);
       return false;
