@@ -9,16 +9,18 @@ export interface ApiError {
   data?: unknown;
 }
 
-// TODO: شکل پاسخ refresh در بک‌اند خودت
 export interface RefreshResponse {
-  accessToken: string;
-  refreshToken?: string;
+  access: string;
+  refresh: string;
 }
 
 export type ApiRequestConfig = AxiosRequestConfig & {
   authMode?: AuthMode;
-  skipAuthRefresh?: boolean;
-  hasRetriedAfterRefresh?: boolean;
+  includeRefresh?: boolean;
 };
 
-export type RetryableConfig = InternalAxiosRequestConfig & { _retry?: boolean };
+export type RetryableConfig = InternalAxiosRequestConfig & {
+  authMode?: AuthMode;
+  includeRefresh?: boolean;
+  _retry?: boolean;
+};

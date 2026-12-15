@@ -1,27 +1,13 @@
 import axios, { AxiosError, type AxiosInstance } from "axios";
 import { BASE_URL, REFRESH_TOKEN_ENDPOINT } from "./constants";
 import { tokenStorage } from "./tokenStorage";
-import {
-  LOGIN_ENDPOINT,
-  REQUEST_OTP_ENDPOINT,
-  VERIFY_OTP_ENDPOINT,
-} from "@/features/login/api/endpoints";
 import type { ApiError, RefreshResponse, RetryableConfig } from "./types";
 import { decodeJwt, isTokenExpired } from "@/utils/jwt";
 
 // چند ثانیه قبل از انقضا refresh بزنیم
 const REFRESH_SKEW_SECONDS = 60;
 
-// endpointهایی که نباید توکن بگیرن یا refresh بخورن
-const AUTH_ENDPOINTS = [
-  LOGIN_ENDPOINT,
-  REQUEST_OTP_ENDPOINT,
-  VERIFY_OTP_ENDPOINT,
-  REFRESH_TOKEN_ENDPOINT,
-];
-
-const isAuthEndpoint = (url?: string) =>
-  !!url && AUTH_ENDPOINTS.some((endpoint) => url.includes(endpoint));
+const isPublic = (config?: RetryableConfig) => config?.authMode === "none";
 
 // ─── هندلر خروج اجباری ───
 let onUnauthorized: (() => void) | null = null;
@@ -47,11 +33,13 @@ const refreshAccessToken = async (): Promise<string> => {
   }
 
   const { data } = await axios.post<RefreshResponse>(
-    `${BASE_URL}${REFRESH_TOKEN_ENDPOINT}`,
-    { refreshToken },
+    `${BASE_URL.replace(/\/$/, "")}/${REFRESH_TOKEN_ENDPOINT}`,
+    { refresh: refreshToken },
+    { timeout: 15_000 },
   );
-  tokenStorage.setTokens(data.accessToken, data.refreshToken);
-  return data.accessToken;
+  if (!data.access || tokenStorage.getRefresh() !== refreshToken) throw new Error("Invalid session");
+  tokenStorage.setTokens(data.access, data.refresh);
+  return data.access;
 };
 
 // چند درخواست همزمان => فقط یک refresh
@@ -70,19 +58,19 @@ const normalizeError = (error: AxiosError): ApiError => ({
 });
 
 const shouldRefresh = (error: AxiosError): boolean =>
-  error.response?.status === 401 && !isAuthEndpoint(error.config?.url);
+  error.response?.status === 401 && !isPublic(error.config);
 
 // ─── ثبت interceptorها ───
 export const setupInterceptors = (instance: AxiosInstance) => {
   // Request: refresh پیشگیرانه
-  instance.interceptors.request.use(async (config) => {
-    if (isAuthEndpoint(config.url)) return config;
+  instance.interceptors.request.use(async (config: RetryableConfig) => {
+    if (isPublic(config)) return config;
 
     let token = tokenStorage.getAccess();
-    if (!token) return config;
+    if (!token && !tokenStorage.getRefresh()) return config;
 
     // ۶۰ ثانیه مونده به انقضا (یا قبلاً منقضی شده)
-    if (isTokenExpired(decodeJwt(token), REFRESH_SKEW_SECONDS)) {
+    if (!token || isTokenExpired(decodeJwt(token), REFRESH_SKEW_SECONDS)) {
       try {
         token = await getFreshAccessToken();
       } catch {
@@ -96,6 +84,8 @@ export const setupInterceptors = (instance: AxiosInstance) => {
       }
     }
 
+    // Logout must revoke the current refresh token even after rotation.
+    if (config.includeRefresh) config.data = { refresh: tokenStorage.getRefresh() };
     config.headers.Authorization = `Bearer ${token}`;
     return config;
   });

@@ -6,12 +6,9 @@ import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  loginSchema,
-  useCompleteLogin,
-  useLogin,
-  type LoginFormValues,
-} from "@/features/login";
+import { loginSchema, type LoginFormValues } from "../model/schemas";
+import { useLogin } from "../api/hooks";
+import { useCompleteLogin } from "../api/useCompleteLogin";
 
 export default function PasswordUserLogin() {
   const [showPassword, setShowPassword] = useState(false);
@@ -37,9 +34,6 @@ export default function PasswordUserLogin() {
       onSuccess: async (data) => {
         const ok = await completeLogin(data.access, data.refresh);
         if (ok) reset();
-      },
-      onError: (error) => {
-        console.error(error);
       },
     });
   };
@@ -85,7 +79,7 @@ export default function PasswordUserLogin() {
             type="button"
             variant="ghost"
             size="icon"
-            className="text-base-500 hover:text-primary-600 hover:bg-primary-50 absolute top-0 left-0 size-8"
+            className="text-base-500 hover:text-primary-600 hover:bg-primary-50 absolute top-1 end-1 size-10"
             onClick={() => setShowPassword((v) => !v)}
             aria-label={showPassword ? "پنهان کردن رمز عبور" : "نمایش رمز عبور"}
           >

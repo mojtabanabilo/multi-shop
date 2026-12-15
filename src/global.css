@@ -268,24 +268,24 @@
   --font-dana-fa-num: "dana-fa-num", "dana", Tahoma, sans-serif;
   --font-dana: "dana", Tahoma, sans-serif;
   --font-yekan: "yekan", Tahoma, sans-serif;
-  --text-xs: 0.5rem; /* 8px */
-  --text-xs-line-height: 0.875rem; /* 14px */
-  --text-sm: 0.625rem; /* 10px */
-  --text-sm-line-height: 0.875rem; /* 14px */
-  --text-md: 0.75rem; /* 12px */
-  --text-md-line-height: 0.875rem; /* 14px */
-  --text-base: 0.875rem; /* 14px */
-  --text-base-line-height: 1.25rem; /* 20px */
-  --text-lg: 1rem; /* 16px */
-  --text-lg-line-height: 1.5rem; /* 24px */
-  --text-xl: 1.125rem; /* 18px */
-  --text-xl-line-height: 1.625rem; /* 26px */
-  --text-2xl: 1.25rem; /* 20px */
-  --text-2xl-line-height: 1.75rem; /* 28px */
-  --text-3xl: 1.375rem; /* 22px */
-  --text-3xl-line-height: 1.875rem; /* 30px */
-  --text-4xl: 1.5rem; /* 24px */
-  --text-4xl-line-height: 2rem; /* 32px */
+  --text-xs: 0.875rem; /* 14px */
+  --text-xs-line-height: 1.375rem; /* 22px */
+  --text-sm: 1rem; /* 16px */
+  --text-sm-line-height: 1.625rem; /* 26px */
+  --text-md: 1rem; /* 16px */
+  --text-md-line-height: 1.625rem; /* 26px */
+  --text-base: 1.0625rem; /* 17px */
+  --text-base-line-height: 1.75rem; /* 28px */
+  --text-lg: 1.125rem; /* 18px */
+  --text-lg-line-height: 1.75rem; /* 28px */
+  --text-xl: 1.25rem; /* 20px */
+  --text-xl-line-height: 1.875rem; /* 30px */
+  --text-2xl: 1.5rem; /* 24px */
+  --text-2xl-line-height: 2.125rem; /* 34px */
+  --text-3xl: 1.625rem; /* 26px */
+  --text-3xl-line-height: 2.25rem; /* 36px */
+  --text-4xl: 1.75rem; /* 28px */
+  --text-4xl-line-height: 2.375rem; /* 38px */
 
   /* ========== تم رنگی CMS: Indigo + Rose + Slate ========== */
   --gradient-brand: linear-gradient(90deg, #c7d2fe 0%, #fbcfe8 100%);
@@ -417,7 +417,7 @@
   }
 
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground text-base;
     min-width: 320px;
     min-height: 100vh;
     margin: 0;
@@ -526,24 +526,6 @@
   --font-dana-fa-num: "dana-fa-num", "dana", Tahoma, sans-serif;
   --font-dana: "dana", Tahoma, sans-serif;
   --font-yekan: "yekan", Tahoma, sans-serif;
-  --text-xs: 0.5rem; /* 8px */
-  --text-xs-line-height: 0.875rem; /* 14px */
-  --text-sm: 0.625rem; /* 10px */
-  --text-sm-line-height: 0.875rem; /* 14px */
-  --text-md: 0.75rem; /* 12px */
-  --text-md-line-height: 0.875rem; /* 14px */
-  --text-base: 0.875rem; /* 14px */
-  --text-base-line-height: 1.25rem; /* 20px */
-  --text-lg: 1rem; /* 16px */
-  --text-lg-line-height: 1.5rem; /* 24px */
-  --text-xl: 1.125rem; /* 18px */
-  --text-xl-line-height: 1.625rem; /* 26px */
-  --text-2xl: 1.25rem; /* 20px */
-  --text-2xl-line-height: 1.75rem; /* 28px */
-  --text-3xl: 1.375rem; /* 22px */
-  --text-3xl-line-height: 1.875rem; /* 30px */
-  --text-4xl: 1.5rem; /* 24px */
-  --text-4xl-line-height: 2rem; /* 32px */
   --color-base-50: #f8fafc;
   --color-base-100: #f1f5f9;
   --color-base-200: #e2e8f0;
@@ -591,55 +573,46 @@
 }
 
 @layer utilities {
-  /* 8px / 14px */
   .text-xs {
     font-size: var(--text-xs);
     line-height: var(--tw-leading, var(--text-xs-line-height));
   }
 
-  /* 10px / 14px */
   .text-sm {
     font-size: var(--text-sm);
     line-height: var(--tw-leading, var(--text-sm-line-height));
   }
 
-  /* 12px / 14px */
   .text-md {
     font-size: var(--text-md);
     line-height: var(--tw-leading, var(--text-md-line-height));
   }
 
-  /* 14px / 20px */
   .text-base {
     font-size: var(--text-base);
     line-height: var(--tw-leading, var(--text-base-line-height));
   }
 
-  /* 16px / 24px */
   .text-lg {
     font-size: var(--text-lg);
     line-height: var(--tw-leading, var(--text-lg-line-height));
   }
 
-  /* 18px / 26px */
   .text-xl {
     font-size: var(--text-xl);
     line-height: var(--tw-leading, var(--text-xl-line-height));
   }
 
-  /* 20px / 28px */
   .text-2xl {
     font-size: var(--text-2xl);
     line-height: var(--tw-leading, var(--text-2xl-line-height));
   }
 
-  /* 22px / 30px */
   .text-3xl {
     font-size: var(--text-3xl);
     line-height: var(--tw-leading, var(--text-3xl-line-height));
   }
 
-  /* 24px / 32px */
   .text-4xl {
     font-size: var(--text-4xl);
     line-height: var(--tw-leading, var(--text-4xl-line-height));
@@ -670,34 +643,29 @@
     background-color: var(--color-base-400);
   }
 
-  /* 26px / 34px */
   .text-5xl {
-    font-size: 1.625rem;
-    line-height: var(--tw-leading, 2.125rem);
-  }
-
-  /* 28px / 36px */
-  .text-6xl {
-    font-size: 1.75rem;
-    line-height: var(--tw-leading, 2.25rem);
-  }
-
-  /* 30px / 38px */
-  .text-7xl {
     font-size: 1.875rem;
-    line-height: var(--tw-leading, 2.375rem);
-  }
-
-  /* 32px / 40px */
-  .text-8xl {
-    font-size: 2rem;
     line-height: var(--tw-leading, 2.5rem);
   }
 
-  /* 34px / 42px */
-  .text-9xl {
-    font-size: 2.125rem;
+  .text-6xl {
+    font-size: 2rem;
     line-height: var(--tw-leading, 2.625rem);
+  }
+
+  .text-7xl {
+    font-size: 2.125rem;
+    line-height: var(--tw-leading, 2.75rem);
+  }
+
+  .text-8xl {
+    font-size: 2.25rem;
+    line-height: var(--tw-leading, 2.875rem);
+  }
+
+  .text-9xl {
+    font-size: 2.375rem;
+    line-height: var(--tw-leading, 3rem);
   }
 }
 

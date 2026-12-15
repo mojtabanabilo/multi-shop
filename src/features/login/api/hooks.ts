@@ -1,3 +1,6 @@
+import { baseApi } from "@/lib/api";
+import { LOGOUT_ENDPOINT } from "./endpoints";
+import { logout } from "./session";
 import { createLoginReq, createRequestOtp, createVerifyOtp } from "./constants";
 import type {
   TLoginPayload,
@@ -24,3 +27,9 @@ export const useCurrentUser = () =>
     enabled: !!tokenStorage.getAccess(),
     retry: false,
   });
+
+export const useLogout = () =>
+  useBaseMutation(async () => {
+    const refresh = tokenStorage.getRefresh();
+    if (refresh) await baseApi<void>(LOGOUT_ENDPOINT, { method: "POST", includeRefresh: true });
+  }, { onSettled: logout, gcTime: 0 });

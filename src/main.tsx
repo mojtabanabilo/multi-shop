@@ -1,8 +1,9 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { AppToastContainer } from "@/lib/toast/AppToastContainer";
 import App from "./app/App.tsx";
 import { setUnauthorizedHandler } from "@/lib/api/interceptors";
-import { bootstrapAuth, logout } from "@/features/login/api/session";
+import { bootstrapAuth, logout } from "@/features/login";
 import "./global.css";
 
 // وقتی refresh شکست بخوره: توکن + کش + store پاک می‌شن
@@ -15,5 +16,6 @@ bootstrapAuth();
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <App />
+    <AppToastContainer />
   </StrictMode>,
 );

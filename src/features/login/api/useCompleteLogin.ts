@@ -27,8 +27,7 @@ export const useCompleteLogin = () => {
       useAuthStore.getState().setUser(user);
       appToast.success("ورود موفقیت‌آمیز بود");
       return true;
-    } catch (error) {
-      console.error(error);
+    } catch {
       tokenStorage.clear();
       queryClient.removeQueries({
         queryKey: currentUserQueryOptions().queryKey,

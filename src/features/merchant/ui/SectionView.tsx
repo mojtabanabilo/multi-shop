@@ -1,0 +1,145 @@
+import { ChevronDown, Inbox, RefreshCw, LoaderCircle, Plus, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Details } from "@/shared/cms/Details";
+import { label } from "@/shared/cms/labels";
+import { isRow, type Action, type Row, type Section } from "@/shared/cms/types";
+import { merchantQuery } from "../api/queries";
+import { Picture } from "./Picture";
+import { Editor } from "./Editor";
+import { filterSchema } from "../model/form";
+
+function bind(section: Section, id: string): Section {
+  const path = (template: string) => template.replace("{id}", encodeURIComponent(id));
+  const resolve = (a: Action) => ({ ...a, path: path(a.path) });
+  return { ...section, path: path(section.path), actions: section.actions?.map(resolve),
+    rowActions: section.rowActions?.map(resolve) };
+}
+
+function Filters({ kind, apply }: { kind: Section["filters"]; apply: (values: Row) => void }) {
+  const { handleSubmit, register, formState: { errors } } = useForm({ resolver: zodResolver(filterSchema) });
+  return (
+    <form className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4 text-sm [&_input]:mt-2 [&_input]:h-11 [&_button]:h-11" onSubmit={handleSubmit(values =>
+      apply(Object.fromEntries(Object.entries(values).filter(([, value]) => value))))}>
+      {kind === "customers" ? <>
+        <label>جست‌وجو<Input type="search" {...register("search")} /></label>
+        <label>برچسب<Input {...register("tag")} /></label>
+      </> : <>
+        <label>از تاریخ<Input type="date" {...register("start")} /></label>
+        <label>تا تاریخ<Input type="date" {...register("end")} /></label>
+        {kind === "sales" && <select aria-label="دوره" className="h-10 rounded-lg border bg-card" {...register("granularity")}>
+          {["day", "week", "month"].map(k => <option key={k} value={k}>{label(k)}</option>)}
+        </select>}
+      </>}
+      <Button type="submit" variant="outline">اعمال فیلتر</Button>
+      {errors.end && <p role="alert">{errors.end.message}</p>}
+    </form>
+  );
+}
+
+type Props = { slug: string; section: Section };
+type Target = { action: Action; row: Row };
+
+export function SectionView({ slug, section }: Props) {
+  const [page, setPage] = useState(1);
+  const [params, setParams] = useState<Row>({});
+  const [target, setTarget] = useState<Target>();
+  const [picture, setPicture] = useState("");
+  const [child, setChild] = useState<Section>();
+  const [receipt, setReceipt] = useState<unknown>();
+  const query = useQuery(merchantQuery(slug, section.path, page > 1 ? { ...params, page } : params));
+  const data = query.data;
+  const rows = Array.isArray(data) ? data : isRow(data) && Array.isArray(data.results) ? data.results : null;
+
+  if (picture) return <Picture slug={slug} path={picture} close={() => setPicture("")} />;
+  if (child) return <div className="space-y-4">
+    <Button variant="outline" onClick={() => setChild(undefined)}>بازگشت به {section.title}</Button>
+    <SectionView slug={slug} section={child} />
+  </div>;
+
+  if (target) return <Editor slug={slug} {...target} close={() => setTarget(undefined)}
+    saved={result => {
+      setTarget(undefined);
+      setReceipt(result);
+      if (target.action.method === "DELETE" && rows?.length === 1) setPage(Math.max(1, page - 1));
+    }} />;
+
+  const actions = (items: Action[] = [], row: Row = {}) => items.map((action, index) =>
+    <Button className="h-11 px-4" variant={action.method === "DELETE" ? "destructive" :
+      items === section.actions && index === 0 ? "default" : "outline"} key={action.title} onClick={() => {
+      setReceipt(undefined);
+      setTarget({ action, row });
+    }}>
+      {action.title === "افزودن" && <Plus aria-hidden />}
+      {action.title === "ویرایش" && <Pencil aria-hidden />}
+      {action.method === "DELETE" && <Trash2 aria-hidden />}
+      {action.title}
+    </Button>);
+
+  return (
+    <section className="space-y-4">
+      <div className="flex flex-wrap items-center gap-2">
+        <h2 className="me-auto text-2xl font-bold">{section.title}</h2>
+        {query.isSuccess && actions(section.actions, rows ? { methods: rows } : isRow(data) ? data : {})}
+        <Button variant="ghost" aria-label="بازخوانی" title="بازخوانی" className="size-10" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw aria-hidden className={query.isFetching ? "motion-safe:animate-spin" : ""} /></Button>
+      </div>
+      {section.filters && <Filters kind={section.filters} apply={values => { setParams(values); setPage(1); }} />}
+      {isRow(receipt) && <details open className="rounded-lg border bg-card p-4">
+        <summary>نتیجه درخواست</summary><Details value={receipt} />
+      </details>}
+      {query.isPending ? <p role="status" className="flex items-center justify-center gap-2 py-16"><LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />در حال دریافت…</p> :
+        query.isError ? <div role="alert" className="space-y-3 rounded-xl border bg-card p-8 text-center"><p>دریافت اطلاعات ناموفق بود.</p><Button variant="outline" onClick={() => void query.refetch()}>تلاش دوباره</Button></div> :
+        rows ? <>
+          {!rows.length && <div className="rounded-2xl border border-dashed bg-card px-4 py-14 text-center">
+            <Inbox aria-hidden className="mx-auto mb-4 size-10 text-primary-500" />
+            <p className="font-bold">موردی برای نمایش وجود ندارد</p>
+            {section.actions?.some(a => a.title === "افزودن") &&
+              <p className="mt-2 text-sm text-base-600">برای ثبت اولین مورد، «افزودن» را انتخاب کنید.</p>}
+          </div>}
+          {rows.filter(isRow).map((row, i) => {
+            const id = String(row.id ?? row.variant_id ?? "");
+            const item = bind(section, id);
+            const title = row.title || row.name || row.order_number || row.product_title || row.code ||
+              row.hostname || row.username || row.display_name || row.sku || row.event_type || row.period || row.status;
+            return (
+              <article key={id || i} className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm [content-visibility:auto]">
+                <details open={!id}>
+                  <summary className="flex cursor-pointer list-none items-center gap-3 font-semibold [overflow-wrap:anywhere] [&::-webkit-details-marker]:hidden">
+                    <ChevronDown aria-hidden className="size-4 shrink-0 text-primary-600 in-[details[open]]:rotate-180" />
+                    {String(title ? label(String(title)) : "مورد " + (i + 1).toLocaleString("fa-IR"))}
+                    {typeof row.status === "string" && title !== row.status &&
+                      <span className="ms-auto rounded-full bg-primary-50 px-3 py-1 text-xs text-primary-700">{label(row.status)}</span>}
+                  </summary>
+                  <Details value={row} />
+                </details>
+                {id && <div className="flex flex-wrap items-center gap-2 border-t pt-3">
+                  {actions(item.rowActions, { ...row, parent_id: row.parent,
+                    category_id: isRow(row.category) ? row.category.id : row.category_id })}
+                  {section.image && row.image_url && typeof row.image_url === "string" ?
+                    <Button variant="outline" onClick={() => setPicture(section.path + encodeURIComponent(id) + "/image/")}>
+                      نمایش تصویر
+                    </Button> : null}
+                  {section.detail && <Button variant="outline" onClick={() => setChild({
+                    title: "جزئیات", path: section.path + encodeURIComponent(id) + "/",
+                  })}>جزئیات</Button>}
+                  {section.children?.map(sub => <Button variant="outline" key={sub.path}
+                    onClick={() => setChild(bind(sub, id))}>{sub.title}</Button>)}
+                </div>}
+              </article>
+            );
+          })}
+        </> : <div className="rounded-2xl border bg-card p-5 shadow-sm sm:px-7">
+          {Object.keys(data ?? {}).length ? <Details value={data} /> : "اطلاعاتی ثبت نشده است."}
+        </div>}
+      {(page > 1 || (isRow(data) && !!data.next)) && <div className="flex items-center gap-3">
+        <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>قبلی</Button>
+        {page.toLocaleString("fa-IR")}
+        <Button variant="outline" disabled={!isRow(data) || !data.next} onClick={() => setPage(page + 1)}>بعدی</Button>
+      </div>}
+    </section>
+  );
+}

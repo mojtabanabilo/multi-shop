@@ -18,18 +18,21 @@ import type { TCurrentUser } from "../model/schemas";
 export const createLoginReq = (payload: TLoginPayload) =>
   baseApi<TLoginResponse>(LOGIN_ENDPOINT, {
     method: "POST",
+    authMode: "none",
     data: payload,
   });
 
 export const createRequestOtp = (payload: TRequestOtpPayload) =>
   baseApi<TRequestOtpResponse>(REQUEST_OTP_ENDPOINT, {
     method: "POST",
+    authMode: "none",
     data: payload,
   });
 
 export const createVerifyOtp = (payload: TVerifyOtpPayload) =>
   baseApi<TVerifyOtpResponse>(VERIFY_OTP_ENDPOINT, {
     method: "POST",
+    authMode: "none",
     data: payload,
   });
 

@@ -6,15 +6,9 @@ import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  codeSchema,
-  phoneSchema,
-  useCompleteLogin,
-  useRequestOtp,
-  useVerifyOtp,
-  type CodeValues,
-  type PhoneValues,
-} from "@/features/login";
+import { codeSchema, phoneSchema, type CodeValues, type PhoneValues } from "../model/schemas";
+import { useRequestOtp, useVerifyOtp } from "../api/hooks";
+import { useCompleteLogin } from "../api/useCompleteLogin";
 import { appToast } from "@/lib/toast/toast";
 
 type Step = "phone" | "code";
@@ -48,9 +42,6 @@ export default function OtpLogin() {
           setStep("code");
           appToast.success("کد تایید ارسال شد");
         },
-        onError: (error) => {
-          console.error(error);
-        },
       },
     );
   };
@@ -59,16 +50,13 @@ export default function OtpLogin() {
     verifyOtp(
       {
         phone_number: phone,
-        code: Number(values.code),
-        display_name: values.display_name,
+        code: values.code,
+        display_name: values.display_name || undefined,
       },
       {
         onSuccess: async (data) => {
           const ok = await completeLogin(data.access, data.refresh);
           if (ok) codeForm.reset();
-        },
-        onError: (error) => {
-          console.error(error);
         },
       },
     );
@@ -138,7 +126,7 @@ export default function OtpLogin() {
 
       <div className="space-y-2">
         <Label htmlFor="display_name" className="text-base-700 text-base">
-          نام
+          نام (اختیاری)
         </Label>
         <Input
           id="display_name"

@@ -11,13 +11,13 @@ export type TRequestOtpPayload = {
 
 export type TRequestOtpResponse = {
   detail: string;
-  debug_code: string;
+  debug_code: string | null;
 };
 
 export type TVerifyOtpPayload = {
   phone_number: string;
-  code: number;
-  display_name: string;
+  code: string;
+  display_name?: string;
 };
 
 export type TVerifyOtpResponse = {

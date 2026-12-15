@@ -1,28 +1,7 @@
 // src/lib/toast/toast.tsx
-import { toast, ToastContainer, type ToastOptions } from "react-toastify";
-import { isAxiosError } from "axios";
+import { toast, type ToastOptions } from "react-toastify";
 import { TOAST_MESSAGES } from "./messages";
-import "react-toastify/dist/ReactToastify.css";
 
-/** کانفیگ سراسری، یک‌بار در main.tsx رندر می‌شود */
-export function AppToastContainer() {
-  return (
-    <ToastContainer
-      position="top-center"
-      rtl
-      autoClose={4000}
-      hideProgressBar={false}
-      newestOnTop
-      closeOnClick
-      pauseOnFocusLoss
-      pauseOnHover
-      draggable
-      limit={3}
-      theme="colored"
-      toastClassName="!font-sans"
-    />
-  );
-}
 
 const baseOptions: ToastOptions = {
   rtl: true,
@@ -30,17 +9,13 @@ const baseOptions: ToastOptions = {
 
 /** استخراج پیام از خطا (Axios / Error / string) */
 export function getErrorMessage(error: unknown, fallback?: string): string {
-  if (isAxiosError(error)) {
-    if (!error.response) return TOAST_MESSAGES.networkError;
-    const data = error.response.data as
-      | { message?: string; error?: string }
-      | undefined;
-    return data?.message ?? data?.error ?? fallback ?? TOAST_MESSAGES.error;
+  if (error && typeof error === "object" && "status" in error) {
+    if (error.status === null) return TOAST_MESSAGES.networkError;
+    if (error.status === 403) return "به این بخش دسترسی ندارید";
+    if (error.status === 401) return "اطلاعات ورود یا نشست معتبر نیست";
+    if (error.status === 400) return "اطلاعات ارسالی را بررسی کنید";
   }
-  if (error instanceof Error)
-    return error.message || fallback || TOAST_MESSAGES.unknown;
-  if (typeof error === "string") return error;
-  return fallback ?? TOAST_MESSAGES.unknown;
+  return fallback ?? TOAST_MESSAGES.error;
 }
 
 export const appToast = {
