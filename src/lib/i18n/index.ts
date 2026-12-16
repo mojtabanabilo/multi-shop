@@ -1,6 +1,11 @@
 import i18n from "i18next";
 import { initReactI18next } from "react-i18next";
+import { help } from "./help";
 import { fa } from "./fa";
+
+function guides(language: "fa" | "en") {
+  return Object.fromEntries(Object.entries(help).map(([title, copy]) => [title, copy[language]]));
+}
 
 const preference = "panel-language";
 
@@ -28,8 +33,8 @@ void i18n.use(initReactI18next).init({
   supportedLngs: ["fa", "en"],
   fallbackLng: "en",
   resources: {
-    fa: { translation: fa },
-    en: { translation: Object.fromEntries(Object.keys(fa).map(key => [key, key])) },
+    fa: { translation: fa, help: guides("fa") },
+    en: { help: guides("en"), translation: Object.fromEntries(Object.keys(fa).map(key => [key, key])) },
   },
   keySeparator: false,
   nsSeparator: false,

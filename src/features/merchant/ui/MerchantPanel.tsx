@@ -45,13 +45,13 @@ export function MerchantPanel({ groups }: { groups: Record<string, Section[]> })
 
   const group = Object.entries(menu).find(([, sections]) => sections.includes(current))?.[0];
   return (
-    <div className="flex h-dvh flex-col bg-background text-foreground md:flex-row">
+    <div className="merchant-panel flex h-dvh flex-col bg-background text-foreground md:flex-row">
       <aside className="flex flex-col gap-3 bg-sidebar p-3 text-sidebar-foreground md:w-[19rem] xl:w-80 md:shrink-0 md:gap-5 md:pt-6">
-        <div className="flex items-center gap-3 px-2">
+        <div className="flex shrink-0 items-center gap-3 px-2">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-600 text-primary-foreground">
             <Store aria-hidden className="size-5" />
           </span>
-          <div className="min-w-0 max-h-24 overflow-y-auto">
+          <div className="min-w-0">
             <h1 className="[overflow-wrap:anywhere] font-bold">{String(query.data.name || slug)}</h1>
             <p className="[overflow-wrap:anywhere] text-sm text-primary-200"><bdi>{slug}</bdi></p>
           </div>

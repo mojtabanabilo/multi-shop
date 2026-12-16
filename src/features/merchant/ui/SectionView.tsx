@@ -11,6 +11,7 @@ import { label } from "@/shared/cms/labels";
 import { isRow, type Action, type Row, type Section } from "@/shared/cms/types";
 import { merchantQuery } from "../api/queries";
 import { Picture } from "./Picture";
+import { SectionHelp } from "./SectionHelp";
 import { Editor } from "./Editor";
 import { filterSchema } from "../model/form";
 
@@ -64,12 +65,17 @@ export function SectionView({ slug, section }: Props) {
     <SectionView slug={slug} section={child} />
   </div>;
 
-  if (target) return <Editor slug={slug} {...target} close={() => setTarget(undefined)}
-    saved={result => {
-      setTarget(undefined);
-      setReceipt(result);
-      if (target.action.method === "DELETE" && rows?.length === 1) setPage(Math.max(1, page - 1));
-    }} />;
+  if (target) return (
+    <div className="space-y-4">
+      <SectionHelp title={section.title} />
+      <Editor slug={slug} {...target} close={() => setTarget(undefined)}
+        saved={result => {
+          setTarget(undefined);
+          setReceipt(result);
+          if (target.action.method === "DELETE" && rows?.length === 1) setPage(Math.max(1, page - 1));
+        }} />
+    </div>
+  );
 
   const actions = (items: Action[] = [], row: Row = {}) => items.map((action, index) =>
     <Button className="h-11 px-4" variant={action.method === "DELETE" ? "destructive" :
@@ -90,6 +96,7 @@ export function SectionView({ slug, section }: Props) {
         {query.isSuccess && actions(section.actions, rows ? { methods: rows } : isRow(data) ? data : {})}
         <Button variant="ghost" aria-label={t("Refresh")} title={t("Refresh")} className="size-10" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw aria-hidden className={query.isFetching ? "motion-safe:animate-spin" : ""} /></Button>
       </div>
+      <SectionHelp title={section.title} />
       {section.filters && <Filters kind={section.filters} apply={values => { setParams(values); setPage(1); }} />}
       {isRow(receipt) && <details open className="rounded-lg border bg-card p-4">
         <summary>{t("Request result")}</summary><Details value={receipt} />
