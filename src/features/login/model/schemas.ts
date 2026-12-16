@@ -1,8 +1,8 @@
 import z from "zod";
 
 export const loginSchema = z.object({
-  username: z.string().trim().min(1, "نام کاربری را وارد کنید"),
-  password: z.string().min(1, "رمز عبور را وارد کنید"),
+  username: z.string().trim().min(1, "Enter your username"),
+  password: z.string().min(1, "Enter your password"),
 });
 
 const digits = z.string().trim().transform((value) =>
@@ -10,12 +10,12 @@ const digits = z.string().trim().transform((value) =>
 );
 
 export const phoneSchema = z.object({
-  phone: digits.pipe(z.string().regex(/^09\d{9}$/, "شماره موبایل معتبر وارد کنید")),
+  phone: digits.pipe(z.string().regex(/^09\d{9}$/, "Enter a valid mobile number")),
 });
 
 export const codeSchema = z.object({
-  code: digits.pipe(z.string().regex(/^\d{6}$/, "کد باید ۶ رقم باشد")),
-  display_name: z.string().trim().max(150, "نام حداکثر ۱۵۰ نویسه است"),
+  code: digits.pipe(z.string().regex(/^\d{6}$/, "Enter the six-digit code")),
+  display_name: z.string().trim().max(150, "Name must be 150 characters or fewer"),
 });
 
 export const currentUserSchema = z.object({

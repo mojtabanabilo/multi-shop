@@ -1,4 +1,14 @@
+import i18n from "@/lib/i18n";
+
 const labels: Record<string, string> = {
+  MOCK_ONLINE: "آنلاین آزمایشی", MERCHANT_ONLINE: "درگاه فروشگاه", MANUAL: "دستی", CASH_ON_DELIVERY: "پرداخت در محل",
+  SUSPENDED: "تعلیق‌شده", CLOSED: "بسته", VERIFIED: "تأییدشده", TRIALING: "آزمایشی", CANCELLED: "لغوشده",
+  SUCCEEDED: "موفق", FAILED: "ناموفق", PROCESSING: "در حال پردازش", EXPIRED: "منقضی", PENDING_VERIFICATION: "در انتظار تأیید",
+  SELL: "فروش", PAID: "پرداخت‌شده", UNPAID: "پرداخت‌نشده", DELIVERED: "تحویل‌شده", SHIPPED: "ارسال‌شده", COMPLETED: "تکمیل‌شده",
+  ORDER_CREATED: "ثبت سفارش", PAYMENT_CONFIRMED: "تأیید پرداخت", ORDER_CANCELLED: "لغو سفارش", ORDER_SHIPPED: "ارسال سفارش",
+  ORDER_DELIVERED: "تحویل سفارش", LOW_STOCK: "کمبود موجودی", SMS: "پیامک", EMAIL: "ایمیل", TELEGRAM: "تلگرام", CONSOLE: "کنسول",
+  QUEUED: "در صف", PROCESSED: "پردازش شده", SKIPPED: "رد شده", RECORDED: "ثبت شده", UNKNOWN: "نامشخص",
+
   id: "شناسه", name: "نام", description: "توضیحات", contact_email: "ایمیل تماس",
   contact_phone: "تلفن تماس", general_settings: "تنظیمات عمومی", branding_settings: "تنظیمات ظاهر",
   enabled: "فعال", welcome_message: "پیام خوشامد", title: "عنوان", source_type: "نوع منبع",
@@ -62,4 +72,20 @@ const labels: Record<string, string> = {
   MULTI_SELECT: "چندانتخابی", IRR: "ریال", day: "روزانه", week: "هفتگی", month: "ماهانه",
 };
 
-export const label = (name: string) => Object.hasOwn(labels, name) ? labels[name] : name;
+const english: Record<string, string> = {
+  display_name: "Display name", is_required: "Required", is_filterable: "Filterable",
+  is_public: "Public", is_enabled: "Enabled", alt_text: "Alternative text", template: "Template ID",
+  sku: "SKU", price_amount: "Price", compare_at_price_amount: "Original price",
+  seo_title: "SEO title", seo_description: "SEO description", image_url: "Image URL", logo_url: "Logo URL",
+  day: "Daily", week: "Weekly", month: "Monthly", IRR: "Iranian rial", FAQ: "FAQ", SMS: "SMS",
+  delta: "Quantity change (+ or −)", is_primary: "Primary", is_active: "Active", is_default: "Default",
+  min_active_price: "Lowest active price", id: "ID",
+};
+
+export function label(name: string) {
+  if (!Object.hasOwn(labels, name)) return name;
+  if (i18n.language === "fa") return labels[name];
+  const words = name.toLowerCase().replaceAll("_", " ")
+    .replace(/\bids?\b/g, id => id === "id" ? "ID" : "IDs");
+  return english[name] ?? words.charAt(0).toUpperCase() + words.slice(1);
+}

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ChevronDown, Inbox, RefreshCw, LoaderCircle, Plus, Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -21,22 +22,23 @@ function bind(section: Section, id: string): Section {
 }
 
 function Filters({ kind, apply }: { kind: Section["filters"]; apply: (values: Row) => void }) {
+  const { t } = useTranslation();
   const { handleSubmit, register, formState: { errors } } = useForm({ resolver: zodResolver(filterSchema) });
   return (
     <form className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4 text-sm [&_input]:mt-2 [&_input]:h-11 [&_button]:h-11" onSubmit={handleSubmit(values =>
       apply(Object.fromEntries(Object.entries(values).filter(([, value]) => value))))}>
       {kind === "customers" ? <>
-        <label>جست‌وجو<Input type="search" {...register("search")} /></label>
-        <label>برچسب<Input {...register("tag")} /></label>
+        <label>{t("Search")}<Input type="search" {...register("search")} /></label>
+        <label>{t("Tag")}<Input {...register("tag")} /></label>
       </> : <>
-        <label>از تاریخ<Input type="date" {...register("start")} /></label>
-        <label>تا تاریخ<Input type="date" {...register("end")} /></label>
-        {kind === "sales" && <select aria-label="دوره" className="h-10 rounded-lg border bg-card" {...register("granularity")}>
+        <label>{t("From")}<Input type="date" {...register("start")} /></label>
+        <label>{t("To")}<Input type="date" {...register("end")} /></label>
+        {kind === "sales" && <select aria-label={t("Period")} className="h-10 rounded-lg border bg-card" {...register("granularity")}>
           {["day", "week", "month"].map(k => <option key={k} value={k}>{label(k)}</option>)}
         </select>}
       </>}
-      <Button type="submit" variant="outline">اعمال فیلتر</Button>
-      {errors.end && <p role="alert">{errors.end.message}</p>}
+      <Button type="submit" variant="outline">{t("Apply filters")}</Button>
+      {errors.end && <p role="alert">{t(errors.end.message ?? "Invalid value")}</p>}
     </form>
   );
 }
@@ -45,6 +47,7 @@ type Props = { slug: string; section: Section };
 type Target = { action: Action; row: Row };
 
 export function SectionView({ slug, section }: Props) {
+  const { t, i18n } = useTranslation();
   const [page, setPage] = useState(1);
   const [params, setParams] = useState<Row>({});
   const [target, setTarget] = useState<Target>();
@@ -57,7 +60,7 @@ export function SectionView({ slug, section }: Props) {
 
   if (picture) return <Picture slug={slug} path={picture} close={() => setPicture("")} />;
   if (child) return <div className="space-y-4">
-    <Button variant="outline" onClick={() => setChild(undefined)}>بازگشت به {section.title}</Button>
+    <Button variant="outline" onClick={() => setChild(undefined)}>{t("Back to")} {t(section.title)}</Button>
     <SectionView slug={slug} section={child} />
   </div>;
 
@@ -74,45 +77,47 @@ export function SectionView({ slug, section }: Props) {
       setReceipt(undefined);
       setTarget({ action, row });
     }}>
-      {action.title === "افزودن" && <Plus aria-hidden />}
-      {action.title === "ویرایش" && <Pencil aria-hidden />}
+      {action.title === "Add" && <Plus aria-hidden />}
+      {action.title === "Edit" && <Pencil aria-hidden />}
       {action.method === "DELETE" && <Trash2 aria-hidden />}
-      {action.title}
+      {t(action.title)}
     </Button>);
 
   return (
     <section className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
-        <h2 className="me-auto text-2xl font-bold">{section.title}</h2>
+        <h2 className="me-auto text-2xl font-bold">{t(section.title)}</h2>
         {query.isSuccess && actions(section.actions, rows ? { methods: rows } : isRow(data) ? data : {})}
-        <Button variant="ghost" aria-label="بازخوانی" title="بازخوانی" className="size-10" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw aria-hidden className={query.isFetching ? "motion-safe:animate-spin" : ""} /></Button>
+        <Button variant="ghost" aria-label={t("Refresh")} title={t("Refresh")} className="size-10" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw aria-hidden className={query.isFetching ? "motion-safe:animate-spin" : ""} /></Button>
       </div>
       {section.filters && <Filters kind={section.filters} apply={values => { setParams(values); setPage(1); }} />}
       {isRow(receipt) && <details open className="rounded-lg border bg-card p-4">
-        <summary>نتیجه درخواست</summary><Details value={receipt} />
+        <summary>{t("Request result")}</summary><Details value={receipt} />
       </details>}
-      {query.isPending ? <p role="status" className="flex items-center justify-center gap-2 py-16"><LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />در حال دریافت…</p> :
-        query.isError ? <div role="alert" className="space-y-3 rounded-xl border bg-card p-8 text-center"><p>دریافت اطلاعات ناموفق بود.</p><Button variant="outline" onClick={() => void query.refetch()}>تلاش دوباره</Button></div> :
+      {query.isPending ? <p role="status" className="flex items-center justify-center gap-2 py-16"><LoaderCircle aria-hidden className="size-5 motion-safe:animate-spin" />{t("Fetching data…")}</p> :
+        query.isError ? <div role="alert" className="space-y-3 rounded-xl border bg-card p-8 text-center"><p>{t("Could not load data.")}</p><Button variant="outline" onClick={() => void query.refetch()}>{t("Try again")}</Button></div> :
         rows ? <>
           {!rows.length && <div className="rounded-2xl border border-dashed bg-card px-4 py-14 text-center">
             <Inbox aria-hidden className="mx-auto mb-4 size-10 text-primary-500" />
-            <p className="font-bold">موردی برای نمایش وجود ندارد</p>
-            {section.actions?.some(a => a.title === "افزودن") &&
-              <p className="mt-2 text-sm text-base-600">برای ثبت اولین مورد، «افزودن» را انتخاب کنید.</p>}
+            <p className="font-bold">{t("Nothing to display")}</p>
+            {section.actions?.some(a => a.title === "Add") &&
+              <p className="mt-2 text-sm text-base-600">{t("Select Add to create your first entry.")}</p>}
           </div>}
           {rows.filter(isRow).map((row, i) => {
             const id = String(row.id ?? row.variant_id ?? "");
             const item = bind(section, id);
             const title = row.title || row.name || row.order_number || row.product_title || row.code ||
-              row.hostname || row.username || row.display_name || row.sku || row.event_type || row.period || row.status;
+              row.hostname || row.username || row.display_name || row.sku || row.period;
+            const heading = title || (row.event_type && label(String(row.event_type))) ||
+              (row.status && label(String(row.status))) || t("Item") + " " + (i + 1).toLocaleString(i18n.language);
             return (
               <article key={id || i} className="space-y-4 rounded-2xl border bg-card p-5 shadow-sm [content-visibility:auto]">
                 <details open={!id}>
                   <summary className="flex cursor-pointer list-none items-center gap-3 font-semibold [overflow-wrap:anywhere] [&::-webkit-details-marker]:hidden">
                     <ChevronDown aria-hidden className="size-4 shrink-0 text-primary-600 in-[details[open]]:rotate-180" />
-                    {String(title ? label(String(title)) : "مورد " + (i + 1).toLocaleString("fa-IR"))}
-                    {typeof row.status === "string" && title !== row.status &&
-                      <span className="ms-auto rounded-full bg-primary-50 px-3 py-1 text-xs text-primary-700">{label(row.status)}</span>}
+                    <bdi className="min-w-0">{String(heading)}</bdi>
+                    {typeof row.status === "string" && heading !== label(row.status) &&
+                      <span className="ms-auto max-w-[50%] rounded-full bg-primary-50 px-3 py-1 text-xs text-primary-700">{label(row.status)}</span>}
                   </summary>
                   <Details value={row} />
                 </details>
@@ -121,24 +126,23 @@ export function SectionView({ slug, section }: Props) {
                     category_id: isRow(row.category) ? row.category.id : row.category_id })}
                   {section.image && row.image_url && typeof row.image_url === "string" ?
                     <Button variant="outline" onClick={() => setPicture(section.path + encodeURIComponent(id) + "/image/")}>
-                      نمایش تصویر
-                    </Button> : null}
+                      {t("View image")}</Button> : null}
                   {section.detail && <Button variant="outline" onClick={() => setChild({
-                    title: "جزئیات", path: section.path + encodeURIComponent(id) + "/",
-                  })}>جزئیات</Button>}
+                    title: "Details", path: section.path + encodeURIComponent(id) + "/",
+                  })}>{t("Details")}</Button>}
                   {section.children?.map(sub => <Button variant="outline" key={sub.path}
-                    onClick={() => setChild(bind(sub, id))}>{sub.title}</Button>)}
+                    onClick={() => setChild(bind(sub, id))}>{t(sub.title)}</Button>)}
                 </div>}
               </article>
             );
           })}
         </> : <div className="rounded-2xl border bg-card p-5 shadow-sm sm:px-7">
-          {Object.keys(data ?? {}).length ? <Details value={data} /> : "اطلاعاتی ثبت نشده است."}
+          {Object.keys(data ?? {}).length ? <Details value={data} /> : t("No data yet.")}
         </div>}
       {(page > 1 || (isRow(data) && !!data.next)) && <div className="flex items-center gap-3">
-        <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>قبلی</Button>
-        {page.toLocaleString("fa-IR")}
-        <Button variant="outline" disabled={!isRow(data) || !data.next} onClick={() => setPage(page + 1)}>بعدی</Button>
+        <Button variant="outline" disabled={page === 1} onClick={() => setPage(page - 1)}>{t("Previous")}</Button>
+        {page.toLocaleString(i18n.language)}
+        <Button variant="outline" disabled={!isRow(data) || !data.next} onClick={() => setPage(page + 1)}>{t("Next")}</Button>
       </div>}
     </section>
   );

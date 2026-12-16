@@ -1,8 +1,8 @@
 // src/lib/toast/messages.ts
 export const TOAST_MESSAGES = {
-  success: "عملیات با موفقیت انجام شد",
-  error: "عملیات با خطا مواجه شد",
-  networkError: "ارتباط با سرور برقرار نشد",
-  unauthorized: "نشست شما منقضی شده است، دوباره وارد شوید",
-  unknown: "خطای ناشناخته‌ای رخ داد",
+  success: "Done successfully",
+  error: "Something went wrong. Please try again.",
+  networkError: "Could not connect to the server",
+  unauthorized: "Session expired. Please sign in again.",
+  unknown: "An unknown error occurred",
 } as const;

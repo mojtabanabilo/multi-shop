@@ -1,7 +1,7 @@
 import z from "zod";
 
 export const MerchantShopCreate = z.object({
-  name: z.string().trim().min(1, "نام فروشگاه را وارد کنید").max(160, "نام فروشگاه حداکثر ۱۶۰ نویسه است"),
+  name: z.string().trim().min(1, "Enter a store name").max(160, "Store name must be 160 characters or fewer"),
 });
 
 export const MerchantShop = z.object({

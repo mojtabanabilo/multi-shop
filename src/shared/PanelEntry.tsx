@@ -1,16 +1,20 @@
+import { LanguageSwitch } from "@/shared/LanguageSwitch";
+import { useTranslation } from "react-i18next";
 import type { ReactNode } from "react";
 import { Package, ShoppingBag, Sprout, Store } from "lucide-react";
 
 type Props = { title: string; description: string; children: ReactNode };
 
 export function PanelEntry({ title, description, children }: Props) {
+  const { t } = useTranslation();
   return (
     <main className="h-dvh overflow-y-auto bg-background text-foreground">
       <div className="mx-auto grid min-h-full max-w-5xl place-items-center p-4 sm:p-8">
-        <div className="grid w-full max-w-md overflow-hidden rounded-3xl border bg-card shadow-xl shadow-sidebar/10 md:max-w-none md:grid-cols-2">
-          <div className="flex flex-col justify-center gap-7 p-6 sm:p-10 lg:p-14 [&_input]:h-12 [&_button[type=submit]]:h-12">
-            <div className="flex items-center gap-2 font-bold text-primary-700">
-              <Store aria-hidden className="size-6" /> مدیریت فروشگاه
+        <div className="grid w-full max-w-md overflow-hidden rounded-3xl border bg-card shadow-xl shadow-sidebar/10 lg:max-w-none lg:grid-cols-2">
+          <div className="flex min-w-0 flex-col justify-center gap-6 p-4 sm:p-10 lg:p-14 [&_input]:h-12 [&_button[type=submit]]:h-12">
+            <div className="flex flex-wrap items-center gap-2 font-bold text-primary-700">
+              <Store aria-hidden className="size-6" /> {t("Store management")}
+              <div className="ms-auto"><LanguageSwitch /></div>
             </div>
             <div className="space-y-2">
               <h1 className="text-2xl font-bold">{title}</h1>
@@ -18,7 +22,7 @@ export function PanelEntry({ title, description, children }: Props) {
             </div>
             {children}
           </div>
-          <div aria-hidden className="relative hidden min-h-[30rem] items-center justify-center overflow-hidden bg-sidebar md:flex">
+          <div aria-hidden className="relative hidden min-h-[30rem] items-center justify-center overflow-hidden bg-sidebar lg:flex">
             <div className="absolute size-[32rem] rounded-full border border-sidebar-border p-12">
               <div className="size-full rounded-full bg-sidebar-accent" />
             </div>

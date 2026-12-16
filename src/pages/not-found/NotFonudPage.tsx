@@ -1,22 +1,23 @@
+import { LanguageSwitch } from "@/shared/LanguageSwitch";
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { APP_PATHS } from "@/app/routes/constants";
 
 export default function NotFoundPage() {
+  const { t } = useTranslation();
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background px-4 text-center">
+    <div className="flex h-dvh overflow-auto flex-col items-center justify-center gap-4 bg-background px-4 text-center">
+      <LanguageSwitch />
       <h2 className="text-9xl font-semibold">
-        ۴۰۴
-      </h2>
-      <h1 className="text-2xl text-base-800">صفحه مورد نظر پیدا نشد</h1>
+        {t("404")}</h2>
+      <h1 className="text-2xl text-base-800">{t("Page not found")}</h1>
       <p className="text-base text-base-500">
-        آدرسی که وارد کردی وجود نداره یا جابجا شده.
-      </p>
+        {t("This page does not exist or has moved.")}</p>
       <Link
         to={APP_PATHS.dashboard}
         className="rounded-lg bg-primary-500 px-5 py-2 text-base font-medium text-white hover:bg-primary-600"
       >
-        بازگشت به داشبورد
-      </Link>
+        {t("Back to dashboard")}</Link>
     </div>
   );
 }

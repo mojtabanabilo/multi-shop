@@ -6,7 +6,7 @@ import { discounts, coupons } from "../promotions";
 import { paymentMethods, gatewaySection } from "../payments";
 
 export const sellSections: Section[] = [
-  { title: "خلاصه فروش", path: "dashboard/summary/", filters: "dates" },
+  { title: "Sales overview", path: "dashboard/summary/", filters: "dates" },
   categories,
   productSection,
   attributeSection,
@@ -23,10 +23,10 @@ export const sellSections: Section[] = [
 ];
 
 export const reports: Section[] = [
-  { title: "گزارش کلی", path: "analytics/summary/", filters: "dates" },
-  { title: "فروش دوره‌ای", path: "analytics/sales/", filters: "sales" },
-  { title: "تحلیل سفارش‌ها", path: "analytics/orders/", filters: "dates" },
-  { title: "محصولات پرفروش", path: "analytics/products/", filters: "dates" },
-  { title: "تحلیل مشتریان", path: "analytics/customers/", filters: "dates" },
-  { title: "کمبود موجودی", path: "analytics/low-stock/" },
+  { title: "Overview", path: "analytics/summary/", filters: "dates" },
+  { title: "Sales by period", path: "analytics/sales/", filters: "sales" },
+  { title: "Order analytics", path: "analytics/orders/", filters: "dates" },
+  { title: "Best sellers", path: "analytics/products/", filters: "dates" },
+  { title: "Customer analytics", path: "analytics/customers/", filters: "dates" },
+  { title: "Low stock", path: "analytics/low-stock/" },
 ];

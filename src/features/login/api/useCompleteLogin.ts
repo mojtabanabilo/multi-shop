@@ -25,7 +25,7 @@ export const useCompleteLogin = () => {
       });
 
       useAuthStore.getState().setUser(user);
-      appToast.success("ورود موفقیت‌آمیز بود");
+      appToast.success("Signed in successfully");
       return true;
     } catch {
       tokenStorage.clear();
@@ -33,7 +33,7 @@ export const useCompleteLogin = () => {
         queryKey: currentUserQueryOptions().queryKey,
       });
       useAuthStore.getState().clearAuth();
-      appToast.error("دریافت اطلاعات کاربر ناموفق بود");
+      appToast.error("Could not load your profile");
       setIsCompleting(false);
       return false;
     }

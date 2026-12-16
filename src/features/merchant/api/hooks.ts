@@ -17,7 +17,7 @@ export function useSave(slug: string) {
       gcTime: 0,
       onSuccess: (_, { path }) => {
         if (path === shop.path) void client.invalidateQueries({ queryKey: myShopsQuery.queryKey });
-        appToast.success("درخواست با موفقیت انجام شد");
+        appToast.success("Request completed");
         void client.invalidateQueries({ queryKey: ["merchant", slug] });
       },
     },
@@ -39,7 +39,7 @@ export function useCreateShop() {
     onSuccess: (created) => {
       client.setQueryData(merchantQuery(created.slug, shop.path).queryKey, created);
       void client.invalidateQueries({ queryKey: myShopsQuery.queryKey });
-      appToast.success("فروشگاه ساخته شد");
+      appToast.success("Store created");
     },
   });
 }

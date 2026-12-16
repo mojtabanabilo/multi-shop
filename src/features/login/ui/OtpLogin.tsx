@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,6 +15,7 @@ import { appToast } from "@/lib/toast/toast";
 type Step = "phone" | "code";
 
 export default function OtpLogin() {
+  const { t } = useTranslation();
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("");
 
@@ -40,7 +42,7 @@ export default function OtpLogin() {
         onSuccess: () => {
           setPhone(values.phone);
           setStep("code");
-          appToast.success("کد تایید ارسال شد");
+          appToast.success("Verification code sent");
         },
       },
     );
@@ -80,8 +82,7 @@ export default function OtpLogin() {
       >
         <div className="space-y-2">
           <Label htmlFor="phone" className="text-base-700 text-base">
-            شماره موبایل
-          </Label>
+            {t("Mobile number")}</Label>
           <Input
             id="phone"
             type="tel"
@@ -89,12 +90,12 @@ export default function OtpLogin() {
             inputMode="numeric"
             autoComplete="tel"
             placeholder="09123456789"
-            className="border-base-300 text-right text-base placeholder:text-right md:text-base"
+            className="border-base-300 text-start text-base md:text-base"
             aria-invalid={!!errors.phone}
             {...register("phone")}
           />
           {errors.phone && (
-            <p className="text-danger-600 text-md">{errors.phone.message}</p>
+            <p className="text-danger-600 text-md">{t(errors.phone.message ?? "Invalid value")}</p>
           )}
         </div>
 
@@ -104,7 +105,7 @@ export default function OtpLogin() {
           disabled={isRequesting}
         >
           {isRequesting && <Loader2 className="size-4 animate-spin" />}
-          {isRequesting ? "در حال ارسال..." : "ارسال کد"}
+          {isRequesting ? t("Sending…") : t("Send code")}
         </Button>
       </form>
     );
@@ -117,17 +118,12 @@ export default function OtpLogin() {
   return (
     <form onSubmit={handleSubmit(onVerify)} noValidate className="space-y-4">
       <p className="text-base-600 text-base">
-        کد ۶ رقمی به شماره{" "}
-        <span dir="ltr" className="text-base-800 inline-block font-medium">
-          {phone}
-        </span>{" "}
-        ارسال شد
+        {t("We sent a six-digit code to {{phone}}.", { phone: "\u2066" + phone + "\u2069" })}
       </p>
 
       <div className="space-y-2">
         <Label htmlFor="display_name" className="text-base-700 text-base">
-          نام (اختیاری)
-        </Label>
+          {t("Name (optional)")}</Label>
         <Input
           id="display_name"
           type="text"
@@ -138,15 +134,14 @@ export default function OtpLogin() {
         />
         {errors.display_name && (
           <p className="text-danger-600 text-md">
-            {errors.display_name.message}
+            {t(errors.display_name.message ?? "Invalid value")}
           </p>
         )}
       </div>
 
       <div className="space-y-2">
         <Label htmlFor="code" className="text-base-700 text-base">
-          کد تایید
-        </Label>
+          {t("Verification code")}</Label>
         <Input
           id="code"
           type="text"
@@ -160,13 +155,13 @@ export default function OtpLogin() {
           {...register("code")}
         />
         {errors.code && (
-          <p className="text-danger-600 text-md">{errors.code.message}</p>
+          <p className="text-danger-600 text-md">{t(errors.code.message ?? "Invalid value")}</p>
         )}
       </div>
 
       <Button type="submit" className="w-full text-base" disabled={isBusy}>
         {isBusy && <Loader2 className="size-4 animate-spin" />}
-        {isBusy ? "در حال بررسی..." : "تایید و ورود"}
+        {isBusy ? t("Verifying…") : t("Verify and sign in")}
       </Button>
 
       <Button
@@ -176,8 +171,7 @@ export default function OtpLogin() {
         onClick={handleChangePhone}
         disabled={isBusy}
       >
-        تغییر شماره موبایل
-      </Button>
+        {t("Change mobile number")}</Button>
     </form>
   );
 }

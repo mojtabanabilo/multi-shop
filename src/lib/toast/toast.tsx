@@ -1,39 +1,40 @@
+import i18n from "@/lib/i18n";
 // src/lib/toast/toast.tsx
 import { toast, type ToastOptions } from "react-toastify";
 import { TOAST_MESSAGES } from "./messages";
 
 
 const baseOptions: ToastOptions = {
-  rtl: true,
+  get rtl() { return i18n.dir() === "rtl"; },
 };
 
 /** استخراج پیام از خطا (Axios / Error / string) */
 export function getErrorMessage(error: unknown, fallback?: string): string {
   if (error && typeof error === "object" && "status" in error) {
     if (error.status === null) return TOAST_MESSAGES.networkError;
-    if (error.status === 403) return "به این بخش دسترسی ندارید";
-    if (error.status === 401) return "اطلاعات ورود یا نشست معتبر نیست";
-    if (error.status === 400) return "اطلاعات ارسالی را بررسی کنید";
+    if (error.status === 403) return "You do not have access to this section";
+    if (error.status === 401) return "Invalid credentials or session";
+    if (error.status === 400) return "Check the submitted information";
   }
   return fallback ?? TOAST_MESSAGES.error;
 }
 
 export const appToast = {
   success: (message: string = TOAST_MESSAGES.success, options?: ToastOptions) =>
-    toast.success(message, { ...baseOptions, ...options }),
+    toast.success(i18n.t(message), { ...baseOptions, ...options }),
 
   error: (message: string = TOAST_MESSAGES.error, options?: ToastOptions) =>
-    toast.error(message, { ...baseOptions, ...options }),
+    toast.error(i18n.t(message), { ...baseOptions, ...options }),
 
   info: (message: string, options?: ToastOptions) =>
-    toast.info(message, { ...baseOptions, ...options }),
+    toast.info(i18n.t(message), { ...baseOptions, ...options }),
 
   warning: (message: string, options?: ToastOptions) =>
-    toast.warning(message, { ...baseOptions, ...options }),
+    toast.warning(i18n.t(message), { ...baseOptions, ...options }),
 
   /** مستقیم از یک catch: appToast.fromError(err) */
   fromError: (error: unknown, fallback?: string, options?: ToastOptions) =>
-    toast.error(getErrorMessage(error, fallback), {
+    toast.error(i18n.t(getErrorMessage(error, fallback)), {
       ...baseOptions,
       ...options,
     }),
@@ -46,10 +47,10 @@ export const appToast = {
     toast.promise(
       promise,
       {
-        pending: messages?.pending ?? "در حال انجام...",
-        success: messages?.success ?? TOAST_MESSAGES.success,
+        pending: i18n.t(messages?.pending ?? "Working…"),
+        success: i18n.t(messages?.success ?? TOAST_MESSAGES.success),
         error: {
-          render: ({ data }) => getErrorMessage(data, messages?.error),
+          render: ({ data }) => i18n.t(getErrorMessage(data, messages?.error)),
         },
       },
       baseOptions,

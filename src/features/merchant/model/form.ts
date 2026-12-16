@@ -1,9 +1,8 @@
 import z from "zod";
 import { isRow, type Action, type Row } from "@/shared/cms/types";
-import { label } from "@/shared/cms/labels";
 
 export const slugSchema = z.object({
-  slug: z.string().trim().regex(/^[-a-zA-Z0-9_]+$/, "شناسه را با حروف انگلیسی، عدد، خط تیره یا زیرخط وارد کنید"),
+  slug: z.string().trim().regex(/^[-a-zA-Z0-9_]+$/, "Use English letters, digits, hyphens or underscores"),
 });
 
 function fieldInfo(key: string, input: z.ZodType, original: unknown, parent = "") {
@@ -58,16 +57,16 @@ export function buildForm(action: Action, row: Row) {
       if (field.optional && ((!raw && !field.value) || (action.method === "PATCH" && raw === field.value))) continue;
       const issue = (message: string) => ctx.addIssue({ code: "custom", path: [field.name], message });
       if (!raw && !field.optional) {
-        issue("این فیلد الزامی است");
+        issue("This field is required");
         continue;
       }
       try {
         const result = field.input.safeParse(parseField(field, raw));
         if (!result.success) {
           const error = result.error.issues[0];
-          issue(error?.code === "too_big" ? "حداکثر مجاز " + String(error.maximum) :
-            error?.code === "too_small" ? "حداقل مجاز " + String(error.minimum) :
-            "مقدار " + label(field.key) + " معتبر نیست");
+          issue(error?.code === "too_big" ? "max:" + String(error.maximum) :
+            error?.code === "too_small" ? "min:" + String(error.minimum) :
+            "Invalid value");
         } else if (path.includes("{" + field.key + "}")) {
           path = path.replace("{" + field.key + "}", encodeURIComponent(String(result.data)));
         } else if (field.parent) {
@@ -77,11 +76,11 @@ export function buildForm(action: Action, row: Row) {
           data[field.key] = result.data;
         }
       } catch {
-        issue("ساختار جیسون معتبر نیست");
+        issue("Invalid JSON");
       }
     }
     if (action.method === "PATCH" && !Object.keys(data).length) {
-      ctx.addIssue({ code: "custom", path: ["root"], message: "ابتدا یک مقدار را تغییر دهید" });
+      ctx.addIssue({ code: "custom", path: ["root"], message: "Change a value first" });
     }
     return { path, method: action.method, data: action.schema ? data : undefined };
   });
@@ -93,5 +92,5 @@ export const filterSchema = z.object({
   search: z.string().optional(), tag: z.string().optional(),
   granularity: z.string().optional(),
 }).refine(v => !v.start || !v.end || v.start <= v.end, {
-  path: ["end"], message: "تاریخ پایان باید بعد از شروع باشد",
+  path: ["end"], message: "End date must be on or after the start date",
 });

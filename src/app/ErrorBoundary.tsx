@@ -1,3 +1,5 @@
+import { LanguageSwitch } from "@/shared/LanguageSwitch";
+import { useTranslation } from "react-i18next";
 // src/app/ErrorBoundary.tsx
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import { AlertTriangle, RefreshCw, Home } from "lucide-react";
@@ -53,23 +55,23 @@ export class ErrorBoundary extends Component<
 }
 
 function ErrorFallback({ error, reset }: { error: Error; reset: () => void }) {
+  const { t } = useTranslation();
   const isDev = import.meta.env.DEV;
 
   return (
     <div
-      dir="rtl"
-      className="flex min-h-screen items-center justify-center bg-muted/30 p-4"
+      
+      className="flex h-dvh overflow-auto items-center justify-center bg-muted/30 p-4"
     >
       <Card className="w-full max-w-lg">
+        <div className="mx-auto"><LanguageSwitch /></div>
         <CardHeader className="items-center text-center">
           <div className="mb-2 flex size-14 items-center justify-center rounded-full bg-destructive/10">
             <AlertTriangle className="size-7 text-destructive" />
           </div>
-          <CardTitle className="text-xl">مشکلی پیش آمده است</CardTitle>
+          <CardTitle className="text-xl">{t("Something went wrong")}</CardTitle>
           <CardDescription>
-            متأسفانه خطای غیرمنتظره‌ای رخ داد. می‌توانید دوباره تلاش کنید یا به
-            صفحهٔ اصلی بازگردید.
-          </CardDescription>
+            {t("An unexpected error occurred. Try again or return to the home page.")}</CardDescription>
         </CardHeader>
 
         {isDev && (
@@ -90,11 +92,10 @@ function ErrorFallback({ error, reset }: { error: Error; reset: () => void }) {
           </CardContent>
         )}
 
-        <CardFooter className="flex justify-center gap-2">
+        <CardFooter className="flex flex-wrap justify-center gap-2">
           <Button onClick={reset}>
             <RefreshCw className="size-4" />
-            تلاش مجدد
-          </Button>
+            {t("Retry")}</Button>
           <Button
             variant="outline"
             onClick={() => {
@@ -102,8 +103,7 @@ function ErrorFallback({ error, reset }: { error: Error; reset: () => void }) {
             }}
           >
             <Home className="size-4" />
-            صفحهٔ اصلی
-          </Button>
+            {t("Home")}</Button>
         </CardFooter>
       </Card>
     </div>

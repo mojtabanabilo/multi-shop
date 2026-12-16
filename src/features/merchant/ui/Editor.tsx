@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { merchantQuery } from "../api/queries";
 import { useId, useState } from "react";
@@ -12,11 +13,11 @@ import { label } from "@/shared/cms/labels";
 import { buildForm, type Field } from "../model/form";
 import { useSave } from "../api/hooks";
 
-function hint(field: Field) {
-  if (field.list) return "با ویرگول جدا کنید";
-  if (field.json) return "ساختار جیسون";
+function hint(field: Field, t: (key: string) => string) {
+  if (field.list) return t("Separate with commas");
+  if (field.json) return t("JSON format");
   if (field.key.endsWith("_at")) return "2026-12-15T12:00:00+03:30";
-  if (field.key === "action") return "کد اعلام‌شده توسط مدیر سامانه";
+  if (field.key === "action") return t("Code supplied by the administrator");
   return undefined;
 }
 
@@ -29,6 +30,7 @@ type Props = {
 };
 
 export function Editor({ slug, action, row, close, saved }: Props) {
+  const { t } = useTranslation();
   const id = useId();
   const [{ fields, schema }] = useState(() => buildForm(action, row));
   const { register, handleSubmit, formState: { errors } } = useForm({
@@ -45,39 +47,42 @@ export function Editor({ slug, action, row, close, saved }: Props) {
   return (
     <form noValidate className="space-y-6 rounded-2xl border bg-card p-5 shadow-sm sm:p-7"
       onSubmit={handleSubmit(payload => {
-        if (action.confirm && !window.confirm("عملیات «" + action.title + "» انجام شود؟")) return;
+        if (action.confirm && !window.confirm(t("Confirm {{action}}?", { action: t(action.title) }))) return;
         save.mutate(payload, { onSuccess: saved });
       })}>
       <div className="border-b pb-4">
-        <h3 className="text-xl font-bold">{action.title}</h3>
-        {fields.some(field => !field.optional) && <p className="mt-2 text-sm text-base-600">تکمیل فیلدهای ستاره‌دار الزامی است.</p>}
+        <h3 className="text-xl font-bold">{t(action.title)}</h3>
+        {fields.some(field => !field.optional) && <p className="mt-2 text-sm text-base-600">{t("Fields marked with * are required.")}</p>}
       </div>
-      <fieldset disabled={save.isPending} className="grid min-w-0 gap-6 sm:grid-cols-2">
+      <fieldset disabled={save.isPending} className="grid min-w-0 gap-6 lg:grid-cols-2">
         {fields.map(f => {
-          const error = errors[f.name]?.message;
+          const message = String(errors[f.name]?.message ?? "");
+          const [code, limit] = message.split(":");
+          const error = code === "max" ? t("Maximum allowed: {{limit}}", { limit }) :
+            code === "min" ? t("Minimum allowed: {{limit}}", { limit }) : message && t(message);
           const props = {
             ...register(f.name), id: id + f.name, "aria-invalid": !!error,
             "aria-describedby": error ? id + f.name + "-error" : undefined,
           };
           const multiline = f.json || ["description", "content", "notes", "body_template"].includes(f.key);
           return (
-            <div key={f.name} className={multiline ? "space-y-2 sm:col-span-2" : "space-y-2"}>
+            <div key={f.name} className={multiline ? "space-y-2 lg:col-span-2" : "space-y-2"}>
               <Label htmlFor={props.id}>
                 {f.parent && label(f.parent) + " · "}{label(f.key)}{!f.optional && " *"}
               </Label>
               {f.choices.length ? (
                 <select {...props} className="h-11 w-full rounded-lg border bg-card px-2">
-                  <option value="">انتخاب کنید</option>
+                  <option value="">{t("Select an option")}</option>
                   {f.choices.map(option => <option key={option} value={option}>
-                    {f.boolean ? option === "true" ? "بله" : "خیر" : label(option)}
+                    {f.boolean ? option === "true" ? t("Yes") : t("No") : label(option)}
                   </option>)}
                 </select>
               ) : f.key === "credentials" ? (
-                <Input {...props} type="password" autoComplete="new-password" dir="ltr" placeholder={hint(f)} />
+                <Input {...props} type="password" autoComplete="new-password" dir="ltr" placeholder={hint(f, t)} />
               ) : multiline ? (
-                <Textarea {...props} rows={4} dir={f.json ? "ltr" : "auto"} placeholder={hint(f)} />
+                <Textarea {...props} rows={4} dir={f.json ? "ltr" : "auto"} placeholder={hint(f, t)} />
               ) : (
-                <Input {...props} className="h-11" dir="auto" placeholder={hint(f)}
+                <Input {...props} className="h-11" dir="auto" placeholder={hint(f, t)}
                   list={lookup?.field === f.key ? id + "-options" : undefined}
                   type={f.number ? "number" : f.key.includes("email") ? "email" : "text"} />
               )}
@@ -90,13 +95,13 @@ export function Editor({ slug, action, row, close, saved }: Props) {
         {records.filter(isRow).map(item =>
           <option key={String(item.id)} value={String(item.id)}>{String(item.name)}</option>)}
       </datalist>}
-      {errors.root && <p role="alert">{errors.root.message}</p>}
-      {save.isError && <p role="alert">درخواست انجام نشد. اطلاعات و سطح دسترسی را بررسی کنید.</p>}
-      <div className="flex gap-3 border-t pt-5 [&_button]:h-11 [&_button]:px-6">
+      {errors.root && <p role="alert">{t(errors.root.message ?? "Invalid value")}</p>}
+      {save.isError && <p role="alert">{t("Request failed. Check the information and your permissions.")}</p>}
+      <div className="flex flex-wrap gap-3 border-t pt-5 [&_button]:h-11 [&_button]:px-6">
         <Button type="submit" disabled={save.isPending} variant={action.method === "DELETE" ? "destructive" : "default"}>
-          {save.isPending ? "در حال ارسال…" : fields.length ? "ثبت تغییرات" : action.title}
+          {save.isPending ? t("Submitting…") : fields.length ? t("Save changes") : t(action.title)}
         </Button>
-        <Button type="button" disabled={save.isPending} variant="outline" onClick={close}>انصراف</Button>
+        <Button type="button" disabled={save.isPending} variant="outline" onClick={close}>{t("Cancel")}</Button>
       </div>
     </form>
   );
