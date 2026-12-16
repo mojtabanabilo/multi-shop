@@ -1,13 +1,10 @@
-import { ArrowLeft, ArrowLeftRight, LogOut, Store } from "lucide-react";
+import { ArrowLeftRight, LogOut, Store } from "lucide-react";
 import { PanelEntry } from "@/shared/PanelEntry";
+import { ShopPicker } from "./ShopPicker";
 import { PanelNav } from "./PanelNav";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { useLogout } from "@/features/login";
 import { isRow, type Section } from "@/shared/cms/types";
 import { merchantSections, shop } from "../api/endpoints";
@@ -20,9 +17,6 @@ export function MerchantPanel({ groups }: { groups: Record<string, Section[]> })
   const [params, setParams] = useSearchParams();
   const slug = slugSchema.safeParse({ slug: params.get("shop") }).data?.slug ?? "";
   const query = useQuery(merchantQuery(slug, shop.path));
-  const { register, handleSubmit, formState: { errors } } = useForm({
-    resolver: zodResolver(slugSchema), defaultValues: { slug },
-  });
   const menu = { فروشگاه: merchantSections, ...groups };
   const current = Object.values(menu).flat().find(s => s.path === params.get("section")) ?? shop;
   const exit = (
@@ -31,30 +25,19 @@ export function MerchantPanel({ groups }: { groups: Record<string, Section[]> })
     </Button>
   );
 
-  if (!slug || !isRow(query.data)) return (
-    <PanelEntry title="انتخاب فروشگاه" description="شناسه‌ای را وارد کنید که هنگام ساخت فروشگاه ثبت شده است.">
-      <form className="space-y-5" onSubmit={handleSubmit(values => {
-        if (values.slug === slug) void query.refetch();
-        else setParams({ shop: values.slug });
-      })}>
-        <div className="space-y-3">
-          <Label htmlFor="shop">شناسه متنی فروشگاه</Label>
-          <Input id="shop" dir="ltr" placeholder="my-shop" spellCheck={false} autoCapitalize="none"
-            {...register("slug")} aria-invalid={!!errors.slug} aria-describedby="shop-hint" />
-          <p id="shop-hint" className="text-sm leading-6 text-base-600">
-            مثلاً برای فروشگاهی با شناسهٔ <bdi>my-shop</bdi> فقط همین عبارت را بنویسید.
-            اگر شناسه را ندارید، از مدیر سامانه بگیرید.
-          </p>
-          {errors.slug && <p role="alert" className="text-sm text-destructive">{errors.slug.message}</p>}
-          {query.isError && <p role="alert" className="text-sm text-destructive">شناسه یا دسترسی فروشگاه را بررسی کنید.</p>}
-        </div>
-        <Button type="submit" className="w-full gap-3" disabled={query.isFetching}>
-          {query.isFetching ? "در حال بررسی…" : "ورود به فروشگاه"}<ArrowLeft aria-hidden />
-        </Button>
-      </form>
-      <div className="flex items-center justify-between border-t pt-4 text-sm text-base-600">
-        تغییر حساب کاربری{exit}
-      </div>
+  if (!slug) return (
+    <ShopPicker onSelect={shopSlug => setParams({ shop: shopSlug })} exit={exit} />
+  );
+
+  if (!isRow(query.data)) return (
+    <PanelEntry title="ورود به فروشگاه" description={query.isPending
+      ? "در حال دریافت اطلاعات فروشگاه…"
+      : "فروشگاه در دسترس نیست. دسترسی خود را بررسی کنید."}>
+      {!query.isPending && (
+        <Button onClick={() => void query.refetch()} disabled={query.isFetching}>تلاش دوباره</Button>
+      )}
+      <Button variant="outline" onClick={() => setParams({})}>فروشگاه‌های من</Button>
+      {exit}
     </PanelEntry>
   );
 

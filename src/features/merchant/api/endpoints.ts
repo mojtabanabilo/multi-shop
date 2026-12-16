@@ -2,6 +2,8 @@ import { collection, settings } from "@/shared/cms/resources";
 import type { Section } from "@/shared/cms/types";
 import * as S from "../model/schemas";
 
+export const MY_SHOPS_ENDPOINT = "merchant/my/shops/";
+
 export const merchantPath = (slug: string, path: string) =>
   `merchant/${encodeURIComponent(slug)}/${path}`;
 

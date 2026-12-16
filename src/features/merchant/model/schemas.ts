@@ -1,5 +1,23 @@
 import z from "zod";
 
+export const MerchantShopCreate = z.object({
+  name: z.string().trim().min(1, "نام فروشگاه را وارد کنید").max(160, "نام فروشگاه حداکثر ۱۶۰ نویسه است"),
+});
+
+export const MerchantShop = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  slug: z.string().regex(/^[-a-zA-Z0-9_]+$/),
+  business_type: z.string(),
+  status: z.enum(["DRAFT", "ACTIVE", "SUSPENDED", "CLOSED"]),
+  description: z.string(),
+  contact_email: z.string(),
+  contact_phone: z.string(),
+  general_settings: z.unknown(),
+  branding_settings: z.unknown(),
+  role: z.string(),
+});
+
 export const PatchedMerchantShopUpdate = z.object({
   name: z.string().max(160).optional(),
   description: z.string().optional(),

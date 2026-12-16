@@ -1,7 +1,8 @@
 import { queryOptions } from "@tanstack/react-query";
 import { baseApi } from "@/lib/api";
 import { isRow, type Row } from "@/shared/cms/types";
-import { merchantPath } from "./endpoints";
+import { MerchantShop } from "../model/schemas";
+import { merchantPath, MY_SHOPS_ENDPOINT } from "./endpoints";
 
 export function stripPrivate(value: unknown): unknown {
   if (Array.isArray(value)) return value.map(stripPrivate);
@@ -29,3 +30,11 @@ export const imageQuery = (slug: string, path: string) =>
     queryFn: ({ signal }) => baseApi<Blob>(merchantPath(slug, path), { signal, responseType: "blob" }),
     gcTime: 0,
   });
+
+export const myShopsQuery = queryOptions({
+  queryKey: ["my-shops"],
+  queryFn: async ({ signal }) => {
+    const data = await baseApi<unknown>(MY_SHOPS_ENDPOINT, { method: "GET", signal });
+    return MerchantShop.array().parse(data);
+  },
+});
