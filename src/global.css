@@ -1795,9 +1795,3 @@
  }
  .cms-content label { max-inline-size: 100%; line-height: 1.5; }
  .cms-content :is(h2,h3,summary,dd) { overflow-wrap: anywhere; }
-@media (max-height: 500px) and (max-width: 767px) {
-  .merchant-panel { overflow-y: auto; }
-  .merchant-panel > * { flex: none; }
-  .merchant-panel .cms-content { overflow: visible; }
-}
- 

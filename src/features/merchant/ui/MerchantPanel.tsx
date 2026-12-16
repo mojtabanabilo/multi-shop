@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowLeftRight, LogOut, Store } from "lucide-react";
 import { PanelEntry } from "@/shared/PanelEntry";
 import { ShopPicker } from "./ShopPicker";
+import { MobileMenu } from "./MobileMenu";
 import { PanelNav } from "./PanelNav";
 import { useQuery } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
@@ -43,28 +44,39 @@ export function MerchantPanel({ groups }: { groups: Record<string, Section[]> })
     </PanelEntry>
   );
 
+  const navigation = { menu, current, go: (path: string) => setParams({ shop: slug, section: path }) };
+  const storeName = String(query.data.name || slug);
+  const switchStore = (
+    <Button variant="outline" onClick={() => setParams({})}>
+      <ArrowLeftRight aria-hidden />{t("Switch store")}
+    </Button>
+  );
   const group = Object.entries(menu).find(([, sections]) => sections.includes(current))?.[0];
   return (
     <div className="merchant-panel flex h-dvh flex-col bg-background text-foreground md:flex-row">
-      <aside className="flex flex-col gap-3 bg-sidebar p-3 text-sidebar-foreground md:w-[19rem] xl:w-80 md:shrink-0 md:gap-5 md:pt-6">
+      <aside className="hidden flex-col md:flex gap-3 bg-sidebar p-3 text-sidebar-foreground md:w-[19rem] xl:w-80 md:shrink-0 md:gap-5 md:pt-6">
         <div className="flex shrink-0 items-center gap-3 px-2">
           <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-primary-600 text-primary-foreground">
             <Store aria-hidden className="size-5" />
           </span>
           <div className="min-w-0">
-            <h1 className="[overflow-wrap:anywhere] font-bold">{String(query.data.name || slug)}</h1>
+            <h1 className="[overflow-wrap:anywhere] font-bold">{storeName}</h1>
             <p className="[overflow-wrap:anywhere] text-sm text-primary-200"><bdi>{slug}</bdi></p>
           </div>
         </div>
-        <PanelNav menu={menu} current={current} go={path => setParams({ shop: slug, section: path })} />
+        <PanelNav {...navigation} />
       </aside>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <header className="flex flex-wrap items-center gap-1 border-b bg-card px-2 py-2 sm:gap-2 sm:px-4 md:py-3 lg:px-8">
           <span className="me-auto hidden text-sm text-base-600 lg:block">{t("Store management /")} {t(group ?? "Store")}</span>
+          <MobileMenu navigation={navigation} storeName={storeName} slug={slug}>
+            {switchStore}{exit}
+          </MobileMenu>
+          <span className="min-w-0 flex-1 break-words px-2 font-semibold md:hidden">{t(current.title)}</span>
           <LanguageSwitch />
-          <Button className="ms-auto lg:ms-0" variant="outline" onClick={() => setParams({})}>
-            <ArrowLeftRight aria-hidden />{t("Switch store")}</Button>
-          {exit}
+          <div className="ms-auto hidden items-center gap-2 md:flex lg:ms-0">
+            {switchStore}{exit}
+          </div>
         </header>
         <main key={current.path} className="cms-content flex-1 overflow-y-auto p-4 sm:p-6 lg:p-9">
           <div className="mx-auto max-w-5xl">

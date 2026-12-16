@@ -13,6 +13,7 @@ function fieldInfo(key: string, input: z.ZodType, original: unknown, parent = ""
   const type = inner instanceof z.ZodNullable ? inner.unwrap() : inner;
   const boolean = type instanceof z.ZodBoolean;
   const number = type instanceof z.ZodNumber;
+  const dateTime = type instanceof z.ZodISODateTime;
   const list = type instanceof z.ZodArray && !(type.element instanceof z.ZodObject);
   const json = !list && (type instanceof z.ZodRecord || type instanceof z.ZodLazy || type instanceof z.ZodArray);
   const choices = boolean ? ["true", "false"] : type instanceof z.ZodEnum ? type.options.map(String) : [];
@@ -20,7 +21,7 @@ function fieldInfo(key: string, input: z.ZodType, original: unknown, parent = ""
     : list && Array.isArray(original) ? original.map(item => isRow(item) ? item.id : item).join(", ")
     : String(original);
   const name = parent ? parent + "__" + key : key;
-  return { key, name, parent, optional, nullable, boolean, number, list, json, choices, value, input };
+  return { key, name, parent, optional, nullable, boolean, number, dateTime, list, json, choices, value, input };
 }
 
 export type Field = ReturnType<typeof fieldInfo>;
@@ -88,7 +89,8 @@ export function buildForm(action: Action, row: Row) {
 }
 
 export const filterSchema = z.object({
-  start: z.string().optional(), end: z.string().optional(),
+  start: z.union([z.iso.date(), z.literal("")]).optional(),
+  end: z.union([z.iso.date(), z.literal("")]).optional(),
   search: z.string().optional(), tag: z.string().optional(),
   granularity: z.string().optional(),
 }).refine(v => !v.start || !v.end || v.start <= v.end, {

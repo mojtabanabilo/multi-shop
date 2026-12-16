@@ -32,20 +32,14 @@ export function PanelNav({ menu, current, go }: Props) {
   })).filter(group => group.sections.length);
 
   return (
-    <nav aria-label={t("Dashboard navigation")} className="min-h-0 md:flex md:flex-1 md:flex-col">
-      <select className="h-11 w-full rounded-lg border border-sidebar-border bg-sidebar-accent px-3 text-sidebar-foreground md:hidden"
-        aria-label={t("Dashboard section")} value={current.path} onChange={event => go(event.target.value)}>
-        {groups.map(([group, sections]) => <optgroup key={group} label={t(group)}>
-          {sections.map(s => <option key={s.path} value={s.path}>{t(s.title)}</option>)}
-        </optgroup>)}
-      </select>
-      <div className="relative mx-2 hidden md:block">
+    <nav aria-label={t("Dashboard navigation")} className="flex min-h-0 flex-1 flex-col">
+      <div className="relative mx-2">
         <Search aria-hidden className="absolute start-3 top-3 size-4" />
         <Input type="search" aria-label={t("Search sections")} placeholder={t("Search sections…")}
           className="h-10 border-sidebar-border bg-sidebar-accent ps-9 placeholder:text-sidebar-foreground/70"
           value={search} onChange={e => setSearch(e.target.value)} />
       </div>
-      <div className="mt-3 hidden overflow-y-auto px-2 pb-4 md:block">
+      <div className="mt-3 overflow-y-auto overscroll-contain px-2 pb-4">
         {!matches.length && <p className="p-3 text-sm" role="status">{t("No matching sections.")}</p>}
         {matches.map(({ name, sections }) => (
           <div key={name} className="mb-3">

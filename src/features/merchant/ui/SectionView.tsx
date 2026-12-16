@@ -1,11 +1,13 @@
 import { useTranslation } from "react-i18next";
 import { ChevronDown, Inbox, RefreshCw, LoaderCircle, Plus, Pencil, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { CalendarField } from "@/shared/CalendarField";
 import { Details } from "@/shared/cms/Details";
 import { label } from "@/shared/cms/labels";
 import { isRow, type Action, type Row, type Section } from "@/shared/cms/types";
@@ -24,7 +26,11 @@ function bind(section: Section, id: string): Section {
 
 function Filters({ kind, apply }: { kind: Section["filters"]; apply: (values: Row) => void }) {
   const { t } = useTranslation();
-  const { handleSubmit, register, formState: { errors } } = useForm({ resolver: zodResolver(filterSchema) });
+  const id = useId();
+  const { handleSubmit, register, control, formState: { errors } } = useForm({
+    resolver: zodResolver(filterSchema),
+    defaultValues: { start: "", end: "" },
+  });
   return (
     <form className="flex flex-wrap items-end gap-3 rounded-xl border bg-card p-4 text-sm [&_input]:mt-2 [&_input]:h-11 [&_button]:h-11" onSubmit={handleSubmit(values =>
       apply(Object.fromEntries(Object.entries(values).filter(([, value]) => value))))}>
@@ -32,14 +38,24 @@ function Filters({ kind, apply }: { kind: Section["filters"]; apply: (values: Ro
         <label>{t("Search")}<Input type="search" {...register("search")} /></label>
         <label>{t("Tag")}<Input {...register("tag")} /></label>
       </> : <>
-        <label>{t("From")}<Input type="date" {...register("start")} /></label>
-        <label>{t("To")}<Input type="date" {...register("end")} /></label>
+        {(["start", "end"] as const).map(name => {
+          const caption = t(name === "start" ? "From" : "To");
+          return (
+            <div key={name} className="w-full min-w-0 space-y-2 sm:w-48">
+              <Label htmlFor={id + name}>{caption}</Label>
+              <Controller name={name} control={control} render={({ field }) => (
+                <CalendarField id={id + name} label={caption} value={field.value} inputRef={field.ref}
+                  onChange={field.onChange} errorId={errors[name] ? id + "-error" : undefined} />
+              )} />
+            </div>
+          );
+        })}
         {kind === "sales" && <select aria-label={t("Period")} className="h-10 rounded-lg border bg-card" {...register("granularity")}>
           {["day", "week", "month"].map(k => <option key={k} value={k}>{label(k)}</option>)}
         </select>}
       </>}
       <Button type="submit" variant="outline">{t("Apply filters")}</Button>
-      {errors.end && <p role="alert">{t(errors.end.message ?? "Invalid value")}</p>}
+      {errors.end && <p role="alert" id={id + "-error"} className="text-destructive">{t(errors.end.message ?? "Invalid value")}</p>}
     </form>
   );
 }

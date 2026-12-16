@@ -2,12 +2,13 @@ import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { merchantQuery } from "../api/queries";
 import { useId, useState } from "react";
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+import { CalendarField } from "@/shared/CalendarField";
 import { isRow, type Action, type Row } from "@/shared/cms/types";
 import { label } from "@/shared/cms/labels";
 import { buildForm, type Field } from "../model/form";
@@ -16,7 +17,6 @@ import { useSave } from "../api/hooks";
 function hint(field: Field, t: (key: string) => string) {
   if (field.list) return t("Separate with commas");
   if (field.json) return t("JSON format");
-  if (field.key.endsWith("_at")) return "2026-12-15T12:00:00+03:30";
   if (field.key === "action") return t("Code supplied by the administrator");
   return undefined;
 }
@@ -33,7 +33,7 @@ export function Editor({ slug, action, row, close, saved }: Props) {
   const { t } = useTranslation();
   const id = useId();
   const [{ fields, schema }] = useState(() => buildForm(action, row));
-  const { register, handleSubmit, formState: { errors } } = useForm({
+  const { register, handleSubmit, control, formState: { errors } } = useForm({
     resolver: zodResolver(schema),
     defaultValues: Object.fromEntries(fields.map(f => [f.name, f.value])),
   });
@@ -61,7 +61,7 @@ export function Editor({ slug, action, row, close, saved }: Props) {
           const error = code === "max" ? t("Maximum allowed: {{limit}}", { limit }) :
             code === "min" ? t("Minimum allowed: {{limit}}", { limit }) : message && t(message);
           const props = {
-            ...register(f.name), id: id + f.name, "aria-invalid": !!error,
+            ...(f.dateTime ? {} : register(f.name)), id: id + f.name, "aria-invalid": !!error,
             "aria-describedby": error ? id + f.name + "-error" : undefined,
           };
           const multiline = f.json || ["description", "content", "notes", "body_template"].includes(f.key);
@@ -70,7 +70,12 @@ export function Editor({ slug, action, row, close, saved }: Props) {
               <Label htmlFor={props.id}>
                 {f.parent && label(f.parent) + " · "}{label(f.key)}{!f.optional && " *"}
               </Label>
-              {f.choices.length ? (
+              {f.dateTime ? (
+                <Controller name={f.name} control={control} render={({ field }) => (
+                  <CalendarField id={props.id} label={label(f.key)} withTime value={field.value} clearable={f.nullable || !f.value}
+                    inputRef={field.ref} onChange={field.onChange} errorId={props["aria-describedby"]} />
+                )} />
+              ) : f.choices.length ? (
                 <select {...props} className="h-11 w-full rounded-lg border bg-card px-2">
                   <option value="">{t("Select an option")}</option>
                   {f.choices.map(option => <option key={option} value={option}>
