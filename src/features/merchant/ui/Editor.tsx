@@ -17,7 +17,6 @@ import { useSave } from "../api/hooks";
 function hint(field: Field, t: (key: string) => string) {
   if (field.list) return t("Separate with commas");
   if (field.json) return t("JSON format");
-  if (field.key === "action") return t("Code supplied by the administrator");
   return undefined;
 }
 
@@ -77,7 +76,7 @@ export function Editor({ slug, action, row, close, saved }: Props) {
                 )} />
               ) : f.choices.length ? (
                 <select {...props} className="h-11 w-full rounded-lg border bg-card px-2">
-                  <option value="">{t("Select an option")}</option>
+                  {!["show_phone", "show_email"].includes(f.key) && <option value="">{t("Select an option")}</option>}
                   {f.choices.map(option => <option key={option} value={option}>
                     {f.boolean ? option === "true" ? t("Yes") : t("No") : label(option)}
                   </option>)}

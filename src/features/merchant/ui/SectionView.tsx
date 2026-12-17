@@ -17,9 +17,9 @@ import { SectionHelp } from "./SectionHelp";
 import { Editor } from "./Editor";
 import { filterSchema } from "../model/form";
 
-function bind(section: Section, id: string): Section {
+function bind(section: Section, id: string, parent = false): Section {
   const path = (template: string) => template.replace("{id}", encodeURIComponent(id));
-  const resolve = (a: Action) => ({ ...a, path: path(a.path) });
+  const resolve = (a: Action) => ({ ...a, path: parent ? path(a.path) : path(a.path).replace("{variant_id}", encodeURIComponent(id)) });
   return { ...section, path: path(section.path), actions: section.actions?.map(resolve),
     rowActions: section.rowActions?.map(resolve) };
 }
@@ -93,7 +93,7 @@ export function SectionView({ slug, section }: Props) {
     </div>
   );
 
-  const actions = (items: Action[] = [], row: Row = {}) => items.map((action, index) =>
+  const actions = (items: Action[] = [], row: Row = {}) => items.filter(action => !action.visible || action.visible(row)).map((action, index) =>
     <Button className="h-11 px-4" variant={action.method === "DELETE" ? "destructive" :
       items === section.actions && index === 0 ? "default" : "outline"} key={action.title} onClick={() => {
       setReceipt(undefined);
@@ -154,7 +154,7 @@ export function SectionView({ slug, section }: Props) {
                     title: "Details", path: section.path + encodeURIComponent(id) + "/",
                   })}>{t("Details")}</Button>}
                   {section.children?.map(sub => <Button variant="outline" key={sub.path}
-                    onClick={() => setChild(bind(sub, id))}>{t(sub.title)}</Button>)}
+                    onClick={() => setChild(bind(sub, id, true))}>{t(sub.title)}</Button>)}
                 </div>}
               </article>
             );

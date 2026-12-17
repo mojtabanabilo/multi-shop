@@ -40,6 +40,7 @@ export function buildForm(action: Action, row: Row) {
   const shape: Record<string, z.ZodType> = action.schema?.shape ?? {};
   const initial = action.initial?.(row) ?? row;
   for (const [key, schema] of Object.entries(shape)) {
+    if (action.path === "" && row.role === "MANAGER" && !["description", "branding_settings"].includes(key)) continue;
     if (schema instanceof z.ZodObject) {
       const nested: Record<string, z.ZodType> = schema.shape;
       for (const [child, input] of Object.entries(nested)) fields.push(fieldInfo(child, input, undefined, key));
@@ -48,7 +49,6 @@ export function buildForm(action: Action, row: Row) {
     }
   }
   if (action.path.includes("{attempt_id}")) fields.push(fieldInfo("attempt_id", z.uuid(), undefined));
-  if (action.path.includes("{action}")) fields.push(fieldInfo("action", z.string().regex(/^[\w-]+$/), undefined));
 
   const schema = z.record(z.string(), z.string()).transform((values, ctx) => {
     const data: Row = {};

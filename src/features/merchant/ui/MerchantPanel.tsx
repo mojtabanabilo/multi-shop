@@ -1,3 +1,4 @@
+import { SetupGuide, type SetupStep } from "./SetupGuide";
 import { LanguageSwitch } from "@/shared/LanguageSwitch";
 import { useTranslation } from "react-i18next";
 import { ArrowLeftRight, LogOut, Store } from "lucide-react";
@@ -15,7 +16,7 @@ import { merchantQuery } from "../api/queries";
 import { slugSchema } from "../model/form";
 import { SectionView } from "./SectionView";
 
-export function MerchantPanel({ groups }: { groups: Record<string, Section[]> }) {
+export function MerchantPanel({ groups, setup }: { setup?: readonly SetupStep[]; groups: Record<string, Section[]> }) {
   const { t } = useTranslation();
   const signOut = useLogout();
   const [params, setParams] = useSearchParams();
@@ -78,8 +79,11 @@ export function MerchantPanel({ groups }: { groups: Record<string, Section[]> })
             {switchStore}{exit}
           </div>
         </header>
-        <main key={current.path} className="cms-content flex-1 overflow-y-auto p-4 sm:p-6 lg:p-9">
+        <main key={slug + ":" + current.path} className="cms-content flex-1 overflow-y-auto p-4 sm:p-6 lg:p-9">
           <div className="mx-auto max-w-5xl">
+            {current === shop && setup && (
+              <SetupGuide steps={setup} slug={slug} role={String(query.data.role)} go={navigation.go} />
+            )}
             <SectionView slug={slug} section={current} />
           </div>
         </main>

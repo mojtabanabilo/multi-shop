@@ -1,6 +1,7 @@
 import i18n from "@/lib/i18n";
 
 const labels: Record<string, string> = {
+  show_email: "نمایش ایمیل کاری در سایت", show_phone: "نمایش تلفن کاری در سایت",
   MOCK_ONLINE: "آنلاین آزمایشی", MERCHANT_ONLINE: "درگاه فروشگاه", MANUAL: "دستی", CASH_ON_DELIVERY: "پرداخت در محل",
   SUSPENDED: "تعلیق‌شده", CLOSED: "بسته", VERIFIED: "تأییدشده", TRIALING: "آزمایشی", CANCELLED: "لغوشده",
   SUCCEEDED: "موفق", FAILED: "ناموفق", PROCESSING: "در حال پردازش", EXPIRED: "منقضی", PENDING_VERIFICATION: "در انتظار تأیید",
@@ -73,6 +74,7 @@ const labels: Record<string, string> = {
 };
 
 const english: Record<string, string> = {
+  show_email: "Show business email on site", show_phone: "Show business phone on site",
   display_name: "Display name", is_required: "Required", is_filterable: "Filterable",
   is_public: "Public", is_enabled: "Enabled", alt_text: "Alternative text", template: "Template ID",
   sku: "SKU", price_amount: "Price", compare_at_price_amount: "Original price",

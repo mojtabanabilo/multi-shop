@@ -1,3 +1,4 @@
+import { isRow } from "@/shared/cms/types";
 import { collection, settings } from "@/shared/cms/resources";
 import type { Section } from "@/shared/cms/types";
 import * as S from "../model/schemas";
@@ -21,6 +22,14 @@ documents.rowActions?.push(
 );
 
 export const shop = settings("Store details", "", S.PatchedMerchantShopUpdate);
+if (shop.actions?.[0]) {
+  shop.actions[0].visible = row => row.role === "OWNER" || row.role === "MANAGER";
+  shop.actions[0].initial = row => {
+    const settings = row.general_settings;
+    const visibility = isRow(settings) && isRow(settings.public_contact) ? settings.public_contact : {};
+    return { ...row, show_email: visibility.show_email === true, show_phone: visibility.show_phone === true };
+  };
+}
 export const merchantSections: Section[] = [
   shop, branding,
   {
@@ -42,3 +51,6 @@ export const merchantSections: Section[] = [
   { title: "Features", path: "entitlements/" },
   { title: "Usage", path: "usage/" },
 ];
+
+export const launchPaths = { setup: "setup/", publish: "publish/", unpublish: "unpublish/", tasks: "tasks/", preview: "preview-links/" };
+export const importPath = (id?: string) => id ? "imports/" + encodeURIComponent(id) + "/confirm/" : "imports/";

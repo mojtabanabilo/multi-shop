@@ -7,6 +7,7 @@ export type Action = {
   path: string;
   schema?: z.ZodObject;
   confirm?: boolean;
+  visible?: (row: Row) => boolean;
   lookup?: { path: string; field: string };
   initial?: (row: Row) => Row;
 };

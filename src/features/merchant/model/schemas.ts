@@ -11,10 +11,10 @@ export const MerchantShop = z.object({
   business_type: z.string(),
   status: z.enum(["DRAFT", "ACTIVE", "SUSPENDED", "CLOSED"]),
   description: z.string(),
-  contact_email: z.string(),
-  contact_phone: z.string(),
-  general_settings: z.unknown(),
-  branding_settings: z.unknown(),
+  contact_email: z.string().optional(),
+  contact_phone: z.string().optional(),
+  general_settings: z.unknown().optional(),
+  branding_settings: z.unknown().optional(),
   role: z.string(),
 });
 
@@ -23,7 +23,8 @@ export const PatchedMerchantShopUpdate = z.object({
   description: z.string().optional(),
   contact_email: z.union([z.email().max(254), z.literal("")]).optional(),
   contact_phone: z.string().max(32).optional(),
-  general_settings: z.json().optional(),
+  show_email: z.boolean().optional(),
+  show_phone: z.boolean().optional(),
   branding_settings: z.json().optional(),
 });
 
@@ -71,4 +72,23 @@ export const PatchedNotificationTemplate = z.object({
   title_template: z.string().max(200).optional(),
   body_template: z.string().max(1000).optional(),
   is_active: z.boolean().optional(),
+});
+
+export const readiness = z.object({
+  contact: z.boolean(), product: z.boolean(), shipping: z.boolean(), offline_payment: z.boolean(),
+  ready: z.boolean(), published: z.boolean(), revision: z.string(), public_url: z.url({ protocol: /^https$/ }).nullable(),
+});
+
+export const taskCounts = z.object({
+  unfulfilled: z.int().nonnegative(), processing: z.int().nonnegative(), low_stock: z.int().nonnegative(),
+});
+
+export const importResult = z.object({
+  id: z.uuid(), total: z.int().positive(), kind: z.enum(["products", "customers"]),
+  state: z.enum(["ready", "invalid", "completed"]),
+  errors: z.array(z.object({ row: z.int().positive(), fields: z.array(z.string()) })),
+});
+
+export const previewLink = z.object({
+  preview_url: z.url({ protocol: /^https?$/ }), expires_at: z.iso.datetime({ offset: true }),
 });

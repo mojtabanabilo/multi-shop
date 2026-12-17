@@ -7,8 +7,12 @@ productSection.detail = true;
 for (const action of [...productSection.actions ?? [], ...productSection.rowActions ?? []]) {
   if (action.schema) action.lookup = { path: "categories/", field: "category_id" };
 }
+const variants = collection("Product variants", "products/{id}/variants/", S.VariantWrite, S.PatchedVariantWrite, true);
+variants.rowActions?.push({
+  title: "Adjust stock", method: "POST", path: "inventory/{variant_id}/adjust/", schema: S.AdjustStockInput,
+});
 productSection.children = [
-  collection("Product variants", "products/{id}/variants/", S.VariantWrite, S.PatchedVariantWrite, true),
+  variants,
   { ...collection("Product images", "products/{id}/images/", S.ProductImageCreate, undefined, true), image: true },
 ];
 

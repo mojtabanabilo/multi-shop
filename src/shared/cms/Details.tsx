@@ -23,7 +23,7 @@ export function Details({ value }: { value: unknown }) {
   ) : <>—</>;
   if (isRow(value)) return (
     <dl className="divide-y text-sm">
-      {Object.entries(value).map(([key, item]) => (
+      {Object.entries(value).filter(([key]) => key !== "allowed_actions").map(([key, item]) => (
         <div key={key} className="grid gap-1 py-3.5 lg:grid-cols-[minmax(7rem,25%)_minmax(0,1fr)]">
           <dt className="text-base-600 [overflow-wrap:anywhere]">{label(key)}</dt>
           <dd className="min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]"><Details value={displayValue(key, item)} /></dd>
